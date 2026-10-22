@@ -1,0 +1,76 @@
+
+<article class="clothing-card">
+
+  <div class="image-container">
+    <img
+      [src]="item().imageUrl"
+      [alt]="item().name"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="card-content">
+
+    <div class="card-header">
+      <div>
+        <h3>{{ item().name }}</h3>
+        <p>{{ item().category }}</p>
+      </div>
+
+      <button
+        mat-icon-button
+        [matMenuTriggerFor]="actionsMenu"
+        [attr.aria-label]="'Acciones para ' + item().name"
+      >
+        <mat-icon>more_vert</mat-icon>
+      </button>
+    </div>
+
+    <span
+      class="status"
+      [class.clean]="item().status === 'CLEAN'"
+      [class.dirty]="item().status === 'DIRTY'"
+    >
+      {{ getStatusLabel(item().status) }}
+    </span>
+
+    <mat-menu #actionsMenu="matMenu">
+
+      <a
+        mat-menu-item
+        [routerLink]="['/wardrobe', item().id, 'edit']"
+      >
+        <mat-icon>edit</mat-icon>
+        <span>Editar prenda</span>
+      </a>
+
+      <button mat-menu-item [matMenuTriggerFor]="statusMenu">
+        <mat-icon>laundry</mat-icon>
+        <span>Cambiar estado</span>
+      </button>
+
+      <button mat-menu-item (click)="delete.emit(item())">
+        <mat-icon>delete</mat-icon>
+        <span>Eliminar prenda</span>
+      </button>
+
+    </mat-menu>
+
+    <mat-menu #statusMenu="matMenu">
+
+      <button mat-menu-item (click)="changeStatus('CLEAN')">
+        Disponible
+      </button>
+
+      <button mat-menu-item (click)="changeStatus('DIRTY')">
+        Sucia
+      </button>
+
+      <button mat-menu-item (click)="changeStatus('WASHING')">
+        En lavado
+      </button>
+
+    </mat-menu>
+
+  </div>
+</article>

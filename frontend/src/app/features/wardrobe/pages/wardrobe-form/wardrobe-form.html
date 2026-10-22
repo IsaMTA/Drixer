@@ -1,0 +1,145 @@
+<section class="form-page">
+  <header class="page-header">
+    <a routerLink="/wardrobe" class="back-link">
+      <mat-icon>arrow_back</mat-icon>
+      Volver al guardarropa
+    </a>
+
+    <h1>
+      {{ isEditing() ? 'Editar prenda' : 'Agregar nueva prenda' }}
+    </h1>
+
+    <p>
+      {{
+        isEditing()
+          ? 'Actualiza la información de tu prenda.'
+          : 'Registra tu ropa para comenzar a crear outfits.'
+      }}
+    </p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="clothing-form">
+    <div class="image-section">
+      <label for="clothing-image" class="image-upload">
+        @if (imagePreview()) {
+          <img [src]="imagePreview()" alt="Vista previa de la prenda" />
+        } @else {
+          <mat-icon>add_photo_alternate</mat-icon>
+          <strong>Agregar fotografía</strong>
+          <span>JPG, PNG o WebP · Máximo 5 MB</span>
+        }
+      </label>
+
+      <input
+        id="clothing-image"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onImageSelected($event)"
+        hidden
+      />
+
+      @if (imageError()) {
+        <p class="error">{{ imageError() }}</p>
+      }
+    </div>
+
+    <div class="fields-section">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de la prenda</mat-label>
+        <input matInput formControlName="name" placeholder="Ej. Camisa Oxford azul" />
+
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>El nombre es obligatorio.</mat-error>
+        }
+        @if (form.controls.name.hasError('maxlength')) {
+          <mat-error>Máximo 80 caracteres.</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="field-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Categoría</mat-label>
+          <mat-select formControlName="category" panelClass="wardrobe-select-panel">
+            @for (category of categories(); track category.id) {
+              <mat-option [value]="category.name">
+                {{ category.name }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-error>Selecciona una categoría.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Color principal</mat-label>
+          <mat-select formControlName="color" panelClass="wardrobe-select-panel">
+            @for (color of colors; track color) {
+              <mat-option [value]="color">
+                {{ color }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-error>Selecciona un color.</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="selection-group">
+        <label class="selection-label">Temporadas</label>
+
+        <mat-chip-listbox aria-label="Seleccionar temporadas" multiple>
+          @for (season of seasons; track season.value) {
+            <mat-chip-option
+              [selected]="form.controls.seasons.value.includes(season.value)"
+              (selectionChange)="onChipSelectionChange('seasons', season.value, $event.selected)"
+            >
+              {{ season.label }}
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+
+        @if (form.controls.seasons.touched && form.controls.seasons.invalid) {
+          <p class="error">Selecciona al menos una temporada.</p>
+        }
+      </div>
+
+      <div class="selection-group">
+        <label class="selection-label">Estilos</label>
+
+        <mat-chip-listbox aria-label="Seleccionar estilos" multiple>
+          @for (style of styles; track style.value) {
+            <mat-chip-option
+              [selected]="form.controls.styles.value.includes(style.value)"
+              (selectionChange)="onChipSelectionChange('styles', style.value, $event.selected)"
+            >
+              {{ style.label }}
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+
+        @if (form.controls.styles.touched && form.controls.styles.invalid) {
+          <p class="error">Selecciona al menos un estilo.</p>
+        }
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado de la prenda</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="CLEAN">Disponible</mat-option>
+          <mat-option value="DIRTY">Sucia</mat-option>
+          <mat-option value="WASHING">En lavado</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (saveError()) {
+        <p class="error">{{ saveError() }}</p>
+      }
+
+      <div class="form-actions">
+        <a mat-button routerLink="/wardrobe"> Cancelar </a>
+
+        <button mat-flat-button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Guardar prenda' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</section>

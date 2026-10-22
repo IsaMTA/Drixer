@@ -1,0 +1,162 @@
+.form-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 32px;
+
+  h1 {
+    margin: 20px 0 8px;
+    font-size: clamp(26px, 4vw, 34px);
+  }
+
+  p {
+    color: #777;
+    margin: 0;
+  }
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #555;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.clothing-form {
+  display: grid;
+  gap: 28px;
+}
+
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 300px;
+  border: 2px dashed #d8d5ce;
+  border-radius: 18px;
+  background: #f4f2ee;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: center;
+
+  mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    color: #777;
+  }
+
+  span {
+    color: #888;
+    font-size: 12px;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    max-height: 480px;
+    object-fit: contain;
+  }
+}
+
+
+.image-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.image-section .error {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 18px;
+  color: #b3261e;
+}
+
+.fields-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.fields-section mat-form-field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.form-actions button {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.selection-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.selection-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #444;
+}
+
+mat-chip-option {
+  cursor: pointer;
+
+  &.mat-mdc-chip-selected {
+    --mdc-chip-elevated-container-color: #252525;
+    --mdc-chip-label-text-color: #ffffff;
+    --mdc-chip-with-icon-selected-icon-color: #ffffff;
+  }
+}
+
+.error {
+  color: #b3261e;
+  font-size: 12px;
+  margin: 0;
+}
+
+.error {
+  color: #b3261e;
+  font-size: 13px;
+}
+
+@media (min-width: 600px) {
+  .field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .clothing-form {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}

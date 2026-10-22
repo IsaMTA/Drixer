@@ -1,0 +1,42 @@
+
+.dialog-description {
+  margin: 0 0 24px;
+  color: #777;
+  font-size: 14px;
+}
+
+.category-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+[mat-dialog-content] {
+  min-width: 0;
+}
+
+[mat-dialog-actions] {
+  padding: 16px 24px 24px;
+  gap: 8px;
+}
+
+.save-error {
+  padding: 12px 14px;
+  margin: 4px 0 12px;
+  border-radius: 8px;
+  background: #fce8e6;
+  color: #a3261c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (min-width: 600px) {
+  [mat-dialog-content] {
+    min-width: 400px;
+  }
+}

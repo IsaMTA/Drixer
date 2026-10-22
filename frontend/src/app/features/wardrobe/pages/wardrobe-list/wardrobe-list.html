@@ -1,0 +1,59 @@
+<section class="wardrobe-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">MYWARDROBE</span>
+      <h1>Mi guardarropa</h1>
+      <p>Organiza tus prendas y crea nuevas combinaciones.</p>
+    </div>
+
+    <div class="actions">
+      <a routerLink="/wardrobe/new" class="add-button"> + Agregar prenda </a>
+      <a routerLink="/wardrobe/categories" class="manage-categories"> Administrar categorías </a>
+    </div>
+  </header>
+
+  <div class="filters">
+    <div class="category-filters">
+      @for (category of categories(); track category) {
+        <button
+          type="button"
+          [class.active]="selectedCategory() === category"
+          (click)="selectedCategory.set(category)"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+
+    <label class="status-filter">
+      Estado
+      <select
+        #statusSelect
+        [value]="selectedStatus()"
+        (change)="selectedStatus.set(statusSelect.value)"
+      >
+        <option value="ALL">Todos</option>
+        <option value="CLEAN">Disponibles</option>
+        <option value="DIRTY">Sucias</option>
+        <option value="WASHING">En lavado</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="results-count">{{ filteredItems().length }} prendas encontradas</div>
+
+  <div class="clothing-grid">
+    @for (item of filteredItems(); track item.id) {
+      <app-clothing-card
+        [item]="item"
+        (statusChange)="changeStatus($event)"
+        (delete)="confirmDelete($event)"
+      />
+    } @empty {
+      <div class="empty-state">
+        <h2>No encontramos prendas</h2>
+        <p>Prueba con otra categoría o estado.</p>
+      </div>
+    }
+  </div>
+</section>

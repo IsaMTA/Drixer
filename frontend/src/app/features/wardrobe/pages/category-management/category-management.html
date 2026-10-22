@@ -1,0 +1,74 @@
+
+<section class="categories-page">
+
+  <header class="page-header">
+    <div>
+      <a routerLink="/wardrobe" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        Volver al guardarropa
+      </a>
+
+      <h1>Mis categorías</h1>
+      <p>
+        Organiza y administra las categorías de tus prendas.
+      </p>
+    </div>
+
+    <button
+      mat-flat-button
+      type="button"
+      (click)="openCreateDialog()"
+    >
+      <mat-icon>add</mat-icon>
+      Nueva categoría
+    </button>
+  </header>
+
+  <div class="category-list">
+
+    @for (category of categoriesWithCount(); track category.id) {
+      <article class="category-card">
+
+        <div class="category-info">
+          <h3>{{ category.name }}</h3>
+
+          <p>{{ getTypeLabel(category.type) }}</p>
+
+          <span>
+            {{ category.count }}
+            {{ category.count === 1 ? 'prenda' : 'prendas' }}
+          </span>
+        </div>
+
+        <div class="category-actions">
+          <button
+            mat-icon-button
+            type="button"
+            (click)="openEditDialog(category)"
+            [attr.aria-label]="'Editar ' + category.name"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            type="button"
+            (click)="confirmDelete(category)"
+            [attr.aria-label]="'Eliminar ' + category.name"
+          >
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </div>
+
+      </article>
+    } @empty {
+      <div class="empty-state">
+        <mat-icon>category</mat-icon>
+        <h3>No tienes categorías</h3>
+        <p>Crea tu primera categoría para comenzar.</p>
+      </div>
+    }
+
+  </div>
+
+</section>

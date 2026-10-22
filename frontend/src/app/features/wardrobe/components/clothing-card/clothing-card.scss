@@ -1,0 +1,99 @@
+
+.clothing-card {
+  background: white;
+  border: 1px solid #eeece8;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+
+  > div {
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #777;
+    font-size: 13px;
+  }
+}
+
+.card-header button {
+  flex-shrink: 0;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eee;
+  font-size: 11px;
+
+  &.clean {
+    background: #e8f4ea;
+    color: #267343;
+  }
+
+  &.dirty {
+    background: #fbe9e7;
+    color: #a33c30;
+  }
+}
+
+.image-container {
+  aspect-ratio: 3 / 4;
+  background: #f2f0ec;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.card-content {
+  padding: 14px;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #777;
+    font-size: 13px;
+  }
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eee;
+  font-size: 11px;
+
+  &.clean {
+    background: #e8f4ea;
+    color: #267343;
+  }
+
+  &.dirty {
+    background: #fbe9e7;
+    color: #a33c30;
+  }
+}
+
+
