@@ -1,0 +1,25 @@
+
+import { z } from "zod";
+
+export const clothingTypeSchema = z.enum([
+  "TOP",
+  "BOTTOM",
+  "OUTERWEAR",
+  "FOOTWEAR",
+  "ACCESSORY",
+  "ONE_PIECE",
+]);
+
+export const categorySchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "El nombre es obligatorio")
+    .max(60, "El nombre no puede superar 60 caracteres"),
+
+  type: clothingTypeSchema,
+});
+
+export const categoryIdSchema = z.uuid();
+
+export type CategoryInput = z.infer<typeof categorySchema>;

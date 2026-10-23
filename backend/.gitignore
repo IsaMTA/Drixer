@@ -4,3 +4,7 @@
 **/.env.*
 !**/.env.example
 **/.angular/cache/
+
+# TEST
+backend/scripts/drixer-backup.json
+backend/scripts/category-id-mapping.json

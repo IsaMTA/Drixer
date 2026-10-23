@@ -1,0 +1,80 @@
+[
+  {
+    "oldId": "cat-1",
+    "newId": "3128236d-f3f3-4beb-84e9-f7eafe9a3270",
+    "name": "Playeras UP",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-4",
+    "newId": "e9a17747-866e-4bab-a06b-e9671b6502af",
+    "name": "Pantalones",
+    "action": "reused"
+  },
+  {
+    "oldId": "cat-5",
+    "newId": "e1a5af11-4436-4655-a302-2def2249627a",
+    "name": "Jeans",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-6",
+    "newId": "67a8a087-8055-4210-8bb7-d520798e3d12",
+    "name": "Shorts",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-7",
+    "newId": "eb822eee-dd34-43b3-b9ed-4a88c23e6372",
+    "name": "Faldas",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-8",
+    "newId": "96bb9c91-833c-4621-9dda-0bcec39de543",
+    "name": "Vestidos",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-9",
+    "newId": "38db85f7-9ab3-4ad3-a0aa-37723271681f",
+    "name": "Suéteres",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-10",
+    "newId": "c15b8e7d-3681-412d-8fd3-bcc97864f2e0",
+    "name": "Chamarras",
+    "action": "created"
+  },
+  {
+    "oldId": "cat-11",
+    "newId": "23a665fe-d1fe-4840-8cd9-096d69e022fa",
+    "name": "Calzado",
+    "action": "created"
+  },
+  {
+    "oldId": "808d24a3-20f7-4d93-9b13-4fec673e342e",
+    "newId": "808d24a3-20f7-4d93-9b13-4fec673e342e",
+    "name": "Trajes de baño",
+    "action": "created"
+  },
+  {
+    "oldId": "2a792e4f-ae9a-435d-9535-621f90068fd3",
+    "newId": "2a792e4f-ae9a-435d-9535-621f90068fd3",
+    "name": "Relojes",
+    "action": "created"
+  },
+  {
+    "oldId": "ce54855c-9632-4a0b-a175-80a9ad6853db",
+    "newId": "ce54855c-9632-4a0b-a175-80a9ad6853db",
+    "name": "Collares",
+    "action": "created"
+  },
+  {
+    "oldId": "acd5acb4-3de7-47b2-8438-5e83fe91dbed",
+    "newId": "acd5acb4-3de7-47b2-8438-5e83fe91dbed",
+    "name": "Pantalones de vestir",
+    "action": "created"
+  }
+]

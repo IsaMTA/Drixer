@@ -29,6 +29,13 @@ export type StringFilter<$PrismaModel = never> = {
   not?: Prisma.NestedStringFilter<$PrismaModel> | string
 }
 
+export type EnumClothingTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingType | Prisma.EnumClothingTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClothingTypeFilter<$PrismaModel> | $Enums.ClothingType
+}
+
 export type DateTimeFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel>
@@ -58,6 +65,16 @@ export type StringWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringFilter<$PrismaModel>
 }
 
+export type EnumClothingTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingType | Prisma.EnumClothingTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClothingTypeWithAggregatesFilter<$PrismaModel> | $Enums.ClothingType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClothingTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClothingTypeFilter<$PrismaModel>
+}
+
 export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel>
@@ -84,6 +101,13 @@ export type NestedStringFilter<$PrismaModel = never> = {
   startsWith?: string | Prisma.StringFieldRefInput<$PrismaModel>
   endsWith?: string | Prisma.StringFieldRefInput<$PrismaModel>
   not?: Prisma.NestedStringFilter<$PrismaModel> | string
+}
+
+export type NestedEnumClothingTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingType | Prisma.EnumClothingTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClothingTypeFilter<$PrismaModel> | $Enums.ClothingType
 }
 
 export type NestedDateTimeFilter<$PrismaModel = never> = {
@@ -123,6 +147,16 @@ export type NestedIntFilter<$PrismaModel = never> = {
   gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
   gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
   not?: Prisma.NestedIntFilter<$PrismaModel> | number
+}
+
+export type NestedEnumClothingTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingType | Prisma.EnumClothingTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClothingType[] | Prisma.ListEnumClothingTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClothingTypeWithAggregatesFilter<$PrismaModel> | $Enums.ClothingType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClothingTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClothingTypeFilter<$PrismaModel>
 }
 
 export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {

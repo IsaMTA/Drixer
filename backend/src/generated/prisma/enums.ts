@@ -9,7 +9,13 @@
 * 🟢 You can import this file directly.
 */
 
+export const ClothingType = {
+  TOP: 'TOP',
+  BOTTOM: 'BOTTOM',
+  OUTERWEAR: 'OUTERWEAR',
+  FOOTWEAR: 'FOOTWEAR',
+  ACCESSORY: 'ACCESSORY',
+  ONE_PIECE: 'ONE_PIECE'
+} as const
 
-
-// This file is empty because there are no enums in the schema.
-export {}
+export type ClothingType = (typeof ClothingType)[keyof typeof ClothingType]

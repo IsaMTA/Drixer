@@ -1,10 +1,12 @@
 import express from "express";
 import cors from "cors";
+import categoryRoutes from "./modules/categories/category.routes.js";
+import { errorMiddleware } from "./middlewares/error.middleware.js";
 
 const app = express();
 
 app.use(cors({
-  origin: "http://localhost:4200"
+  origin: "http://localhost:4200",
 }));
 
 app.use(express.json());
@@ -12,8 +14,12 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => {
   res.status(200).json({
     status: "ok",
-    message: "DRIXER API funcionando correctamente"
+    message: "DRIXER API funcionando correctamente",
   });
 });
+
+app.use("/api/categories", categoryRoutes);
+
+app.use(errorMiddleware);
 
 export default app;
