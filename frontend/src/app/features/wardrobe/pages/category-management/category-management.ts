@@ -1,13 +1,16 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
 import { MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { Category } from '../../services/category';
 import { Wardrobe } from '../../services/wardrobe';
 import { Notification } from '../../../../services/notification';
-import { getStorageErrorMessage } from '../../../../utils/storage-error.utils';
 
 import {
   ClothingCategory,
@@ -18,7 +21,7 @@ import {
 import {
   CategoryDialog,
   CategoryDialogData,
-  CategoryDialogResult
+  CategoryDialogResult,
 } from '../../components/category-dialog/category-dialog';
 
 import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
@@ -26,15 +29,30 @@ import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 @Component({
   selector: 'app-category-management',
   standalone: true,
-  imports: [RouterLink, MatButtonModule, MatIconModule],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatProgressSpinnerModule],
   templateUrl: './category-management.html',
   styleUrl: './category-management.scss',
 })
-export class CategoryManagement {
+export class CategoryManagement implements OnInit {
   private readonly categoryService = inject(Category);
   private readonly wardrobe = inject(Wardrobe);
   private readonly dialog = inject(MatDialog);
   private readonly notification = inject(Notification);
+
+  readonly loading = this.categoryService.loading;
+  readonly error = this.categoryService.error;
+
+  async reloadCategories(): Promise<void> {
+    try {
+      await this.categoryService.loadFromApi();
+    } catch {
+      this.notification.error('No fue posible cargar las categorías.');
+    }
+  }
+
+  async ngOnInit(): Promise<void> {
+    await this.reloadCategories();
+  }
 
   readonly categories = this.categoryService.categories;
 
@@ -101,24 +119,43 @@ export class CategoryManagement {
       },
     });
 
-    dialogRef.afterClosed().subscribe((confirmed) => {
+    dialogRef.afterClosed().subscribe(async (confirmed) => {
       if (confirmed !== true) return;
 
+      // Volvemos a verificar por si cambió el estado
+      // mientras estaba abierto el modal.
+      const hasItems = this.wardrobe.items().some((item) => item.category === category.name);
+
+      if (hasItems) {
+        this.notification.error('No puedes eliminar una categoría que contiene prendas.');
+        return;
+      }
+
       try {
-        this.categoryService.deleteCategory(category.id);
+        await this.categoryService.deleteCategory(category.id);
 
         this.notification.success('Categoría eliminada correctamente.');
       } catch (error) {
-        this.showError(error);
+        console.error('Error al eliminar categoría:', error);
+
+        if (error instanceof HttpErrorResponse) {
+          if (error.status === 0) {
+            this.notification.error('No fue posible conectar con el servidor.');
+          } else if (error.status === 404) {
+            this.notification.error('La categoría ya no existe en el servidor.');
+          } else {
+            this.notification.error('No fue posible eliminar la categoría.');
+          }
+
+          return;
+        }
+
+        this.notification.error('Ocurrió un error inesperado.');
       }
     });
   }
 
   getTypeLabel(type: ClothingType): string {
     return CLOTHING_TYPES.find((item) => item.value === type)?.label ?? type;
-  }
-
-  private showError(error: unknown): void {
-    this.notification.error(getStorageErrorMessage(error));
   }
 }

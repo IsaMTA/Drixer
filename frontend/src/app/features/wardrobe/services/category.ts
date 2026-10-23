@@ -1,40 +1,59 @@
-import { Injectable, signal } from '@angular/core';
-import { ClothingCategory, ClothingType } from '../models/clothing-category.model';
-import { DEFAULT_CATEGORIES } from '../data/default-categories';
-import { normalizeCategoryName } from '../utils/category.utils';
 
-const STORAGE_KEY = 'mywardrobe_categories';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import {
+  ClothingCategory,
+  ClothingType,
+} from '../models/clothing-category.model';
+
+import { normalizeCategoryName } from '../utils/category.utils';
+import { API_URL } from '../../../config/api.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Category {
-  private readonly categoriesState = signal<ClothingCategory[]>(this.loadCategories());
+  private readonly http = inject(HttpClient);
 
+  private readonly categoriesState = signal<ClothingCategory[]>([]);
   readonly categories = this.categoriesState.asReadonly();
 
-  private loadCategories(): ClothingCategory[] {
+  private readonly loadingState = signal(false);
+  readonly loading = this.loadingState.asReadonly();
+
+  private readonly errorState = signal<string | null>(null);
+  readonly error = this.errorState.asReadonly();
+
+  async loadFromApi(): Promise<void> {
+    this.loadingState.set(true);
+    this.errorState.set(null);
+
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const categories = await firstValueFrom(
+        this.http.get<ClothingCategory[]>(`${API_URL}/categories`)
+      );
 
-      if (!stored) {
-        return [...DEFAULT_CATEGORIES];
-      }
+      this.categoriesState.set(categories);
+    } catch (error) {
+      console.error('Error al cargar categorías:', error);
 
-      const parsed: unknown = JSON.parse(stored);
+      this.errorState.set(
+        'No fue posible cargar las categorías desde el servidor.'
+      );
 
-      return Array.isArray(parsed) ? (parsed as ClothingCategory[]) : [...DEFAULT_CATEGORIES];
-    } catch {
-      return [...DEFAULT_CATEGORIES];
+      throw error;
+    } finally {
+      this.loadingState.set(false);
     }
   }
 
-  private persist(categories: ClothingCategory[]): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(categories));
-  }
-
-  addCategory(name: string, type: ClothingType): void {
-    const normalizedName = name.trim();
+  async addCategory(
+    name: string,
+    type: ClothingType
+  ): Promise<ClothingCategory> {
+    const normalizedName = name.trim().replace(/\s+/g, ' ');
 
     if (!normalizedName) {
       throw new Error('El nombre es obligatorio.');
@@ -44,26 +63,38 @@ export class Category {
       throw new Error('Ya existe una categoría con ese nombre.');
     }
 
-    const category: ClothingCategory = {
-      id: crypto.randomUUID(),
-      name: normalizedName,
-      type,
-    };
+    const category = await firstValueFrom(
+      this.http.post<ClothingCategory>(
+        `${API_URL}/categories`,
+        {
+          name: normalizedName,
+          type,
+        }
+      )
+    );
 
-    const updated = [...this.categoriesState(), category];
+    this.categoriesState.update(categories => [
+      ...categories,
+      category,
+    ]);
 
-    this.persist(updated);
-    this.categoriesState.set(updated);
+    return category;
   }
 
-  updateCategory(id: string, name: string, type: ClothingType): void {
+  async updateCategory(
+    id: string,
+    name: string,
+    type: ClothingType
+  ): Promise<ClothingCategory> {
     const normalizedName = name.trim().replace(/\s+/g, ' ');
 
     if (!normalizedName) {
       throw new Error('El nombre es obligatorio.');
     }
 
-    if (!this.getById(id)) {
+    const existingCategory = this.getById(id);
+
+    if (!existingCategory) {
       throw new Error('La categoría no existe.');
     }
 
@@ -71,31 +102,54 @@ export class Category {
       throw new Error('Ya existe una categoría con ese nombre.');
     }
 
-    const updated = this.categoriesState().map((category) =>
-      category.id === id ? { ...category, name: normalizedName, type } : category,
+    const updatedCategory = await firstValueFrom(
+      this.http.patch<ClothingCategory>(
+        `${API_URL}/categories/${id}`,
+        {
+          name: normalizedName,
+          type,
+        }
+      )
     );
 
-    this.persist(updated);
-    this.categoriesState.set(updated);
+    this.categoriesState.update(categories =>
+      categories.map(category =>
+        category.id === id ? updatedCategory : category
+      )
+    );
+
+    return updatedCategory;
   }
 
-  deleteCategory(id: string): void {
-    const updated = this.categoriesState().filter((category) => category.id !== id);
+  async deleteCategory(id: string): Promise<void> {
+    const category = this.getById(id);
 
-    this.persist(updated);
-    this.categoriesState.set(updated);
+    if (!category) {
+      throw new Error('La categoría no existe.');
+    }
+
+    await firstValueFrom(
+      this.http.delete<void>(`${API_URL}/categories/${id}`)
+    );
+
+    this.categoriesState.update(categories =>
+      categories.filter(category => category.id !== id)
+    );
   }
 
   getById(id: string): ClothingCategory | undefined {
-    return this.categories().find((category) => category.id === id);
+    return this.categories().find(
+      category => category.id === id
+    );
   }
 
   private exists(name: string, excludeId?: string): boolean {
-    const normalized = normalizeCategoryName(name);
+    const normalizedName = normalizeCategoryName(name);
 
     return this.categories().some(
-      (category) =>
-        category.id !== excludeId && normalizeCategoryName(category.name) === normalized,
+      category =>
+        category.id !== excludeId &&
+        normalizeCategoryName(category.name) === normalizedName
     );
   }
 }

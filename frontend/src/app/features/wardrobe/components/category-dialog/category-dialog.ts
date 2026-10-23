@@ -9,6 +9,8 @@ import {
   Validators,
 } from '@angular/forms';
 
+import { HttpErrorResponse } from '@angular/common/http';
+
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 
 import { MatButtonModule } from '@angular/material/button';
@@ -83,6 +85,30 @@ export class CategoryDialog {
     return isDuplicate ? { duplicateName: true } : null;
   };
 
+  private getCategoryErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      if (error.status === 0) {
+        return 'No fue posible conectar con el servidor.';
+      }
+
+      if (error.status === 409) {
+        return 'Ya existe una categoría con ese nombre.';
+      }
+
+      if (error.status === 400) {
+        return 'Verifica el nombre y el tipo de categoría.';
+      }
+
+      return 'Ocurrió un error al guardar la categoría.';
+    }
+
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    return 'Ocurrió un error inesperado.';
+  }
+
   readonly form = this.fb.nonNullable.group({
     name: [
       this.data.category?.name ?? '',
@@ -94,7 +120,7 @@ export class CategoryDialog {
     ),
   });
 
-  save(): void {
+  async save(): Promise<void> {
     if (this.saving()) return;
 
     this.saveError.set('');
@@ -123,36 +149,46 @@ export class CategoryDialog {
       if (this.data.category) {
         const previous = this.data.category;
 
-        // Actualizar categoría primero.
-        this.categoryService.updateCategory(previous.id, name, values.type);
+        const nameChanged = previous.name !== name;
 
-        // Sincronizar las prendas asociadas.
-        if (previous.name !== name) {
-          try {
+        let wardrobeRenamed = false;
+
+        try {
+          if (nameChanged) {
             this.wardrobe.renameCategory(previous.name, name);
-          } catch (error) {
-            // Intentar restaurar la categoría anterior.
+            wardrobeRenamed = true;
+          }
+
+          await this.categoryService.updateCategory(previous.id, name, previous.type);
+        } catch (error) {
+          if (wardrobeRenamed) {
             try {
-              this.categoryService.updateCategory(previous.id, previous.name, previous.type);
-            } catch {
+              this.wardrobe.renameCategory(name, previous.name);
+            } catch (rollbackError) {
+              console.error('No fue posible revertir el nombre de las prendas:', rollbackError);
+
               this.saveError.set(
-                'No se pudo restaurar el estado anterior. ' + 'Revisa tus categorías y prendas.',
+                'No se pudo completar la edición ni restaurar ' +
+                  'automáticamente las prendas. Recarga la página ' +
+                  'y revisa sus categorías.',
               );
+
               return;
             }
-
-            throw error;
           }
+
+          throw error;
         }
 
         this.dialogRef.close({ action: 'updated' });
+        return;
       } else {
-        this.categoryService.addCategory(name, values.type);
+        await this.categoryService.addCategory(name, values.type);
 
         this.dialogRef.close({ action: 'created' });
       }
     } catch (error) {
-      this.saveError.set(getStorageErrorMessage(error));
+      this.saveError.set(this.getCategoryErrorMessage(error));
     } finally {
       this.saving.set(false);
     }
