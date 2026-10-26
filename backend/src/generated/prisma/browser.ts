@@ -22,3 +22,8 @@ export * from './enums.js';
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model ClothingItem
+ * 
+ */
+export type ClothingItem = Prisma.ClothingItemModel

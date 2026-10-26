@@ -1,12 +1,46 @@
-export type ClothingStatus = 'CLEAN' | 'DIRTY' | 'WASHING';
+
+export type ClothingStatus =
+  | 'CLEAN'
+  | 'DIRTY'
+  | 'WASHING';
+
+export type ClothingSeason =
+  | 'SPRING'
+  | 'SUMMER'
+  | 'AUTUMN'
+  | 'WINTER';
+
+export type ClothingStyle =
+  | 'CASUAL'
+  | 'FORMAL'
+  | 'SPORT';
+
+export interface ClothingItemCategory {
+  id: string;
+  name: string;
+  type:
+    | 'TOP'
+    | 'BOTTOM'
+    | 'OUTERWEAR'
+    | 'FOOTWEAR'
+    | 'ACCESSORY'
+    | 'ONE_PIECE';
+}
 
 export interface ClothingItem {
   id: string;
   name: string;
-  category: string;
+  categoryId: string;
+  category: ClothingItemCategory;
   color: string;
-  imageUrl: string;
+  imageUrl: string | null;
   status: ClothingStatus;
-  seasons: string[];
-  styles: string[];
+  seasons: ClothingSeason[];
+  styles: ClothingStyle[];
+  createdAt: string;
+  updatedAt: string;
 }
+
+export type ClothingItemInput = Pick<ClothingItem,
+  'name' | 'categoryId' | 'color' | 'imageUrl' | 'status' | 'seasons' | 'styles'
+>;

@@ -1,16 +1,16 @@
-
-import type {
-  ErrorRequestHandler,
-} from "express";
+import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
+
 import { Prisma } from "../generated/prisma/client.js";
+
 import { CategoryError } from "../modules/categories/category.service.js";
+import { ClothingItemError } from "../modules/clothing-items/clothing-item.service.js";
 
 export const errorMiddleware: ErrorRequestHandler = (
   error,
   _req,
   res,
-  _next
+  _next,
 ) => {
   if (error instanceof ZodError) {
     res.status(400).json({
@@ -27,6 +27,13 @@ export const errorMiddleware: ErrorRequestHandler = (
     return;
   }
 
+  if (error instanceof ClothingItemError) {
+    res.status(error.statusCode).json({
+      error: error.message,
+    });
+    return;
+  }
+
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2002") {
       res.status(409).json({
@@ -38,6 +45,13 @@ export const errorMiddleware: ErrorRequestHandler = (
     if (error.code === "P2025") {
       res.status(404).json({
         message: "Registro no encontrado",
+      });
+      return;
+    }
+
+    if (error.code === "P2003") {
+      res.status(409).json({
+        error: "La operación viola una relación entre registros.",
       });
       return;
     }

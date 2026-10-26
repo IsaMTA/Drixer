@@ -397,7 +397,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
-  Category: 'Category'
+  Category: 'Category',
+  ClothingItem: 'ClothingItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -413,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category"
+    modelProps: "category" | "clothingItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -491,6 +492,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ClothingItem: {
+      payload: Prisma.$ClothingItemPayload<ExtArgs>
+      fields: Prisma.ClothingItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClothingItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClothingItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>
+        }
+        findFirst: {
+          args: Prisma.ClothingItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClothingItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>
+        }
+        findMany: {
+          args: Prisma.ClothingItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>[]
+        }
+        create: {
+          args: Prisma.ClothingItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>
+        }
+        createMany: {
+          args: Prisma.ClothingItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClothingItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>[]
+        }
+        delete: {
+          args: Prisma.ClothingItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>
+        }
+        update: {
+          args: Prisma.ClothingItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.ClothingItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClothingItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClothingItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.ClothingItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClothingItemPayload>
+        }
+        aggregate: {
+          args: Prisma.ClothingItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClothingItem>
+        }
+        groupBy: {
+          args: Prisma.ClothingItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClothingItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClothingItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClothingItemCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -541,6 +616,22 @@ export const CategoryScalarFieldEnum = {
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
 
 
+export const ClothingItemScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  categoryId: 'categoryId',
+  color: 'color',
+  imageUrl: 'imageUrl',
+  status: 'status',
+  seasons: 'seasons',
+  styles: 'styles',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClothingItemScalarFieldEnum = (typeof ClothingItemScalarFieldEnum)[keyof typeof ClothingItemScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -555,6 +646,14 @@ export const QueryMode = {
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -602,6 +701,48 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ClothingStatus'
+ */
+export type EnumClothingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClothingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ClothingStatus[]'
+ */
+export type ListEnumClothingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClothingStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ClothingSeason[]'
+ */
+export type ListEnumClothingSeasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClothingSeason[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ClothingSeason'
+ */
+export type EnumClothingSeasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClothingSeason'>
+    
+
+
+/**
+ * Reference to a field of type 'ClothingStyle[]'
+ */
+export type ListEnumClothingStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClothingStyle[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ClothingStyle'
+ */
+export type EnumClothingStyleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClothingStyle'>
     
 
 
@@ -770,6 +911,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   category?: Prisma.CategoryOmit
+  clothingItem?: Prisma.ClothingItemOmit
 }
 
 /* Types for Logging */

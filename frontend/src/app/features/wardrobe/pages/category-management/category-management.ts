@@ -44,7 +44,7 @@ export class CategoryManagement implements OnInit {
 
   async reloadCategories(): Promise<void> {
     try {
-      await this.categoryService.loadFromApi();
+      await Promise.all([this.categoryService.loadFromApi(), this.wardrobe.loadFromApi()]);
     } catch {
       this.notification.error('No fue posible cargar las categorías.');
     }
@@ -59,7 +59,7 @@ export class CategoryManagement implements OnInit {
   readonly categoriesWithCount = computed(() =>
     this.categories().map((category) => ({
       ...category,
-      count: this.wardrobe.items().filter((item) => item.category === category.name).length,
+      count: this.wardrobe.items().filter((item) => item.category.id === category.id).length,
     })),
   );
 
@@ -100,7 +100,7 @@ export class CategoryManagement implements OnInit {
   }
 
   confirmDelete(category: ClothingCategory): void {
-    const count = this.wardrobe.items().filter((item) => item.category === category.name).length;
+    const count = this.wardrobe.items().filter((item) => item.category.id === category.id).length;
 
     if (count > 0) {
       this.notification.error(
@@ -124,7 +124,7 @@ export class CategoryManagement implements OnInit {
 
       // Volvemos a verificar por si cambió el estado
       // mientras estaba abierto el modal.
-      const hasItems = this.wardrobe.items().some((item) => item.category === category.name);
+      const hasItems = this.wardrobe.items().some((item) => item.category.id === category.id);
 
       if (hasItems) {
         this.notification.error('No puedes eliminar una categoría que contiene prendas.');

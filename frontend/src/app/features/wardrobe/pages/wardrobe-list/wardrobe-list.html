@@ -40,6 +40,12 @@
     </label>
   </div>
 
+  @if (loading()) {
+    <p role="status">Cargando guardarropa...</p>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+    <button type="button" (click)="ngOnInit()">Reintentar</button>
+  } @else {
   <div class="results-count">{{ filteredItems().length }} prendas encontradas</div>
 
   <div class="clothing-grid">
@@ -56,4 +62,5 @@
       </div>
     }
   </div>
+  }
 </section>

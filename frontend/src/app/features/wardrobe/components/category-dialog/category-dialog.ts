@@ -29,7 +29,6 @@ import {
 
 import { normalizeCategoryName } from '../../utils/category.utils';
 
-import { getStorageErrorMessage } from '../../../../utils/storage-error.utils';
 
 export interface CategoryDialogData {
   category?: ClothingCategory;
@@ -147,38 +146,8 @@ export class CategoryDialog {
 
     try {
       if (this.data.category) {
-        const previous = this.data.category;
-
-        const nameChanged = previous.name !== name;
-
-        let wardrobeRenamed = false;
-
-        try {
-          if (nameChanged) {
-            this.wardrobe.renameCategory(previous.name, name);
-            wardrobeRenamed = true;
-          }
-
-          await this.categoryService.updateCategory(previous.id, name, previous.type);
-        } catch (error) {
-          if (wardrobeRenamed) {
-            try {
-              this.wardrobe.renameCategory(name, previous.name);
-            } catch (rollbackError) {
-              console.error('No fue posible revertir el nombre de las prendas:', rollbackError);
-
-              this.saveError.set(
-                'No se pudo completar la edición ni restaurar ' +
-                  'automáticamente las prendas. Recarga la página ' +
-                  'y revisa sus categorías.',
-              );
-
-              return;
-            }
-          }
-
-          throw error;
-        }
+        await this.categoryService.updateCategory(this.data.category.id, name, values.type);
+        await this.wardrobe.loadFromApi();
 
         this.dialogRef.close({ action: 'updated' });
         return;

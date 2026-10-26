@@ -44,3 +44,8 @@ export { Prisma }
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model ClothingItem
+ * 
+ */
+export type ClothingItem = Prisma.ClothingItemModel

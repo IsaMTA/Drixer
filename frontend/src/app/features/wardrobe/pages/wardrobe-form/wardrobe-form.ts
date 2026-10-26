@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { ClothingItem, ClothingStatus } from '../../models/clothing-item.model';
+import { ClothingItemInput, ClothingSeason, ClothingStyle, ClothingStatus } from '../../models/clothing-item.model';
 import { Wardrobe } from '../../services/wardrobe';
 import { COLORS, SEASONS, STYLES } from '../../data/clothing-options';
 import { MatChipsModule } from '@angular/material/chips';
@@ -29,7 +29,7 @@ import { Notification } from '../../../../services/notification';
   templateUrl: './wardrobe-form.html',
   styleUrl: './wardrobe-form.scss',
 })
-export class WardrobeForm {
+export class WardrobeForm implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly wardrobe = inject(Wardrobe);
@@ -45,14 +45,16 @@ export class WardrobeForm {
   readonly imagePreview = signal<string | null>(null);
   readonly imageError = signal('');
   readonly saving = signal(false);
+  readonly loading = signal(true);
+  readonly loadError = signal('');
   readonly saveError = signal('');
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(80)]],
-    category: ['', Validators.required],
+    categoryId: ['', Validators.required],
     color: ['', Validators.required],
-    seasons: this.fb.nonNullable.control<string[]>([], Validators.required),
-    styles: this.fb.nonNullable.control<string[]>([], Validators.required),
+    seasons: this.fb.nonNullable.control<ClothingSeason[]>([], Validators.required),
+    styles: this.fb.nonNullable.control<ClothingStyle[]>([], Validators.required),
     status: this.fb.nonNullable.control<ClothingStatus>('CLEAN'),
   });
 
@@ -129,7 +131,8 @@ export class WardrobeForm {
     });
   }
 
-  save(): void {
+  async save(): Promise<void> {
+    if (this.saving() || this.loading() || this.loadError()) return;
     this.saveError.set('');
 
     if (this.form.invalid || !this.imagePreview()) {
@@ -146,10 +149,9 @@ export class WardrobeForm {
 
     const values = this.form.getRawValue();
 
-    const item: ClothingItem = {
-      id: this.editingId() ?? crypto.randomUUID(),
+    const item: ClothingItemInput = {
       name: values.name.trim(),
-      category: values.category,
+      categoryId: values.categoryId,
       color: values.color,
       imageUrl: this.imagePreview()!,
       status: values.status,
@@ -159,11 +161,11 @@ export class WardrobeForm {
 
     try {
       if (this.isEditing()) {
-        this.wardrobe.updateItem(item.id, item);
+        await this.wardrobe.updateItem(this.editingId()!, item);
 
         this.notification.success('Prenda actualizada correctamente.');
       } else {
-        this.wardrobe.addItem(item);
+        await this.wardrobe.addItem(item);
 
         this.notification.success('Prenda agregada a tu guardarropa.');
       }
@@ -179,43 +181,47 @@ export class WardrobeForm {
   }
 
   onChipSelectionChange(field: 'seasons' | 'styles', value: string, selected: boolean): void {
-    const control = this.form.controls[field];
-    const current = control.value;
-
-    const updated = selected
-      ? [...new Set([...current, value])]
-      : current.filter((item) => item !== value);
-
-    control.setValue(updated);
-    control.markAsTouched();
+    if (field === 'seasons') {
+      const control = this.form.controls.seasons;
+      const season = value as ClothingSeason;
+      control.setValue(selected ? [...new Set([...control.value, season])] : control.value.filter(item => item !== season));
+      control.markAsTouched();
+    } else {
+      const control = this.form.controls.styles;
+      const style = value as ClothingStyle;
+      control.setValue(selected ? [...new Set([...control.value, style])] : control.value.filter(item => item !== style));
+      control.markAsTouched();
+    }
   }
 
   readonly editingId = signal<string | null>(null);
   readonly isEditing = computed(() => this.editingId() !== null);
 
-  constructor() {
+  async ngOnInit(): Promise<void> {
+    this.loading.set(true);
+    this.loadError.set('');
     const id = this.route.snapshot.paramMap.get('id');
-
-    if (!id) return;
-
-    const item = this.wardrobe.getItemById(id);
-
-    if (!item) {
-      void this.router.navigate(['/wardrobe']);
-      return;
-    }
-
     this.editingId.set(id);
-
-    this.form.patchValue({
-      name: item.name,
-      category: item.category,
-      color: item.color,
-      seasons: [...item.seasons],
-      styles: [...item.styles],
-      status: item.status,
-    });
-
-    this.imagePreview.set(item.imageUrl);
+    try {
+      const [, item] = await Promise.all([
+        this.categoryService.loadFromApi(),
+        id ? this.wardrobe.loadItemFromApi(id) : Promise.resolve(null),
+      ]);
+      if (item) {
+        this.form.patchValue({
+          name: item.name,
+          categoryId: item.categoryId,
+          color: item.color,
+          seasons: [...item.seasons],
+          styles: [...item.styles],
+          status: item.status,
+        });
+        this.imagePreview.set(item.imageUrl);
+      }
+    } catch {
+      this.loadError.set('No fue posible cargar los datos de la prenda. Intenta nuevamente.');
+    } finally {
+      this.loading.set(false);
+    }
   }
 }

@@ -1,86 +1,111 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { ClothingItem, ClothingStatus } from '../models/clothing-item.model';
-import { MOCK_CLOTHING } from '../data/mock-clothing';
 
-const STORAGE_KEY = 'mywardrobe_items';
+import {
+  Injectable,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+import {
+  ClothingItem,
+  ClothingItemInput,
+  ClothingStatus,
+} from '../models/clothing-item.model';
+
+import { API_URL } from '../../../config/api.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Wardrobe {
-  private readonly initialItems = this.loadItems();
+  private readonly http = inject(HttpClient);
 
-  private readonly itemsState = signal<ClothingItem[]>(this.initialItems);
-
+  private readonly itemsState = signal<ClothingItem[]>([]);
   readonly items = this.itemsState.asReadonly();
 
-  readonly totalItems = computed(() => this.items().length);
+  private readonly loadingState = signal(false);
+  readonly loading = this.loadingState.asReadonly();
 
-  readonly availableItems = computed(() => this.items().filter((item) => item.status === 'CLEAN'));
+  private readonly errorState = signal<string | null>(null);
+  readonly error = this.errorState.asReadonly();
 
-  private loadItems(): ClothingItem[] {
+  readonly totalItems = computed(
+    () => this.items().length
+  );
+
+  readonly availableItems = computed(
+    () => this.items().filter(
+      item => item.status === 'CLEAN'
+    )
+  );
+
+  async loadFromApi(): Promise<void> {
+    this.loadingState.set(true);
+    this.errorState.set(null);
+
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const items = await firstValueFrom(
+        this.http.get<ClothingItem[]>(
+          `${API_URL}/clothing-items`
+        )
+      );
 
-      if (!stored) {
-        return MOCK_CLOTHING;
-      }
+      this.itemsState.set(items);
+    } catch (error) {
+      console.error(
+        'Error al cargar prendas:',
+        error
+      );
 
-      const parsed: unknown = JSON.parse(stored);
+      this.errorState.set(
+        'No fue posible cargar las prendas.'
+      );
 
-      if (!Array.isArray(parsed)) {
-        return MOCK_CLOTHING;
-      }
-
-      return parsed as ClothingItem[];
-    } catch {
-      return MOCK_CLOTHING;
+      throw error;
+    } finally {
+      this.loadingState.set(false);
     }
   }
 
-  private persist(items: ClothingItem[]): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }
-
-  addItem(item: ClothingItem): void {
-    const updated = [...this.itemsState(), item];
-    this.persist(updated);
-    this.itemsState.set(updated);
-  }
-
-  updateStatus(id: string, status: ClothingStatus): void {
-    const updated = this.itemsState().map((item) => (item.id === id ? { ...item, status } : item));
-
-    this.persist(updated);
-    this.itemsState.set(updated);
-  }
-
   getItemById(id: string): ClothingItem | undefined {
-    return this.items().find((item) => item.id === id);
-  }
-
-  updateItem(id: string, changes: Partial<ClothingItem>): void {
-    const updated = this.itemsState().map((item) =>
-      item.id === id ? { ...item, ...changes, id } : item,
+    return this.items().find(
+      item => item.id === id
     );
-
-    this.persist(updated);
-    this.itemsState.set(updated);
   }
 
-  deleteItem(id: string): void {
-    const updated = this.itemsState().filter((item) => item.id !== id);
-
-    this.persist(updated);
-    this.itemsState.set(updated);
-  }
-
-  renameCategory(oldName: string, newName: string): void {
-    const updated = this.itemsState().map((item) =>
-      item.category === oldName ? { ...item, category: newName } : item,
+  async loadItemFromApi(id: string): Promise<ClothingItem> {
+    const item = await firstValueFrom(
+      this.http.get<ClothingItem>(`${API_URL}/clothing-items/${id}`)
     );
+    this.itemsState.update(items => [item, ...items.filter(entry => entry.id !== id)]);
+    return item;
+  }
 
-    this.persist(updated);
-    this.itemsState.set(updated);
+  async addItem(input: ClothingItemInput): Promise<ClothingItem> {
+    const item = await firstValueFrom(
+      this.http.post<ClothingItem>(`${API_URL}/clothing-items`, input)
+    );
+    this.itemsState.update(items => [item, ...items]);
+    return item;
+  }
+
+  async updateStatus(id: string, status: ClothingStatus): Promise<ClothingItem> {
+    return this.updateItem(id, { status });
+  }
+
+  async updateItem(id: string, changes: Partial<ClothingItemInput>): Promise<ClothingItem> {
+    const updated = await firstValueFrom(
+      this.http.patch<ClothingItem>(`${API_URL}/clothing-items/${id}`, changes)
+    );
+    this.itemsState.update(items => items.map(item => item.id === id ? updated : item));
+    return updated;
+  }
+
+  async deleteItem(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(`${API_URL}/clothing-items/${id}`));
+    this.itemsState.update(items => items.filter(item => item.id !== id));
   }
 }

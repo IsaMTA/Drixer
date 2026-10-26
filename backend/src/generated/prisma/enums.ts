@@ -19,3 +19,31 @@ export const ClothingType = {
 } as const
 
 export type ClothingType = (typeof ClothingType)[keyof typeof ClothingType]
+
+
+export const ClothingStatus = {
+  CLEAN: 'CLEAN',
+  DIRTY: 'DIRTY',
+  WASHING: 'WASHING'
+} as const
+
+export type ClothingStatus = (typeof ClothingStatus)[keyof typeof ClothingStatus]
+
+
+export const ClothingSeason = {
+  SPRING: 'SPRING',
+  SUMMER: 'SUMMER',
+  AUTUMN: 'AUTUMN',
+  WINTER: 'WINTER'
+} as const
+
+export type ClothingSeason = (typeof ClothingSeason)[keyof typeof ClothingSeason]
+
+
+export const ClothingStyle = {
+  CASUAL: 'CASUAL',
+  FORMAL: 'FORMAL',
+  SPORT: 'SPORT'
+} as const
+
+export type ClothingStyle = (typeof ClothingStyle)[keyof typeof ClothingStyle]

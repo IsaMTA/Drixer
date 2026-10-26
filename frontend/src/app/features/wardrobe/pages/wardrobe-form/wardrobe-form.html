@@ -18,6 +18,13 @@
     </p>
   </header>
 
+  @if (loading()) {
+    <p role="status">Cargando datos...</p>
+  }
+  @if (loadError()) {
+    <p role="alert">{{ loadError() }}</p>
+    <button type="button" (click)="ngOnInit()">Reintentar</button>
+  }
   <form [formGroup]="form" (ngSubmit)="save()" class="clothing-form">
     <div class="image-section">
       <label for="clothing-image" class="image-upload">
@@ -59,9 +66,9 @@
       <div class="field-row">
         <mat-form-field appearance="outline">
           <mat-label>Categoría</mat-label>
-          <mat-select formControlName="category" panelClass="wardrobe-select-panel">
+          <mat-select formControlName="categoryId" panelClass="wardrobe-select-panel">
             @for (category of categories(); track category.id) {
-              <mat-option [value]="category.name">
+              <mat-option [value]="category.id">
                 {{ category.name }}
               </mat-option>
             }
@@ -136,7 +143,7 @@
       <div class="form-actions">
         <a mat-button routerLink="/wardrobe"> Cancelar </a>
 
-        <button mat-flat-button type="submit" [disabled]="saving()">
+        <button mat-flat-button type="submit" [disabled]="saving() || loading() || !!loadError()">
           {{ saving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Guardar prenda' }}
         </button>
       </div>

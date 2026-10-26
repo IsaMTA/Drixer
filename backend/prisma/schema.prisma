@@ -17,11 +17,48 @@ enum ClothingType {
 }
 
 model Category {
-  id        String       @id @default(uuid())
-  name      String       @unique
+  id        String         @id @default(uuid())
+  name      String         @unique
   type      ClothingType
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  items     ClothingItem[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
 
   @@map("categories")
+}
+
+enum ClothingStatus {
+  CLEAN
+  DIRTY
+  WASHING
+}
+
+enum ClothingSeason {
+  SPRING
+  SUMMER
+  AUTUMN
+  WINTER
+}
+
+enum ClothingStyle {
+  CASUAL
+  FORMAL
+  SPORT
+}
+
+model ClothingItem {
+  id         String           @id @default(uuid())
+  name       String
+  categoryId String
+  category   Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  color      String
+  imageUrl   String?          @db.Text
+  status     ClothingStatus   @default(CLEAN)
+  seasons    ClothingSeason[]
+  styles     ClothingStyle[]
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@index([categoryId])
+  @@map("clothing_items")
 }
