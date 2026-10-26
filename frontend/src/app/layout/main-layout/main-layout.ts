@@ -19,6 +19,7 @@ export class MainLayout {
     { label: 'Inicio', icon: 'home', route: '/dashboard' },
     { label: 'Guardarropa', icon: 'checkroom', route: '/wardrobe' },
     { label: 'Generar', icon: 'auto_awesome', route: '/outfits/generate' },
+    { label: 'Mis outfits', icon: 'bookmark_border', route: '/outfits/saved' },
     { label: 'Perfil', icon: 'person', route: '/profile' }
   ];
 }

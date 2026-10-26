@@ -144,6 +144,67 @@ export type EnumClothingStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumClothingStatusFilter<$PrismaModel>
 }
 
+export type EnumClothingSeasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingSeason | Prisma.EnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingSeasonNullableFilter<$PrismaModel> | $Enums.ClothingSeason | null
+}
+
+export type EnumClothingStyleNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingStyle | Prisma.EnumClothingStyleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingStyleNullableFilter<$PrismaModel> | $Enums.ClothingStyle | null
+}
+
+export type EnumClothingSeasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingSeason | Prisma.EnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingSeasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.ClothingSeason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClothingSeasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClothingSeasonNullableFilter<$PrismaModel>
+}
+
+export type EnumClothingStyleNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingStyle | Prisma.EnumClothingStyleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingStyleNullableWithAggregatesFilter<$PrismaModel> | $Enums.ClothingStyle | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClothingStyleNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClothingStyleNullableFilter<$PrismaModel>
+}
+
+export type IntFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntFilter<$PrismaModel> | number
+}
+
+export type IntWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedIntFilter<$PrismaModel>
+  _max?: Prisma.NestedIntFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -285,6 +346,67 @@ export type NestedEnumClothingStatusWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumClothingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumClothingStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumClothingSeasonNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingSeason | Prisma.EnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingSeasonNullableFilter<$PrismaModel> | $Enums.ClothingSeason | null
+}
+
+export type NestedEnumClothingStyleNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingStyle | Prisma.EnumClothingStyleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingStyleNullableFilter<$PrismaModel> | $Enums.ClothingStyle | null
+}
+
+export type NestedEnumClothingSeasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingSeason | Prisma.EnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingSeason[] | Prisma.ListEnumClothingSeasonFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingSeasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.ClothingSeason | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClothingSeasonNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClothingSeasonNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumClothingStyleNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClothingStyle | Prisma.EnumClothingStyleFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClothingStyle[] | Prisma.ListEnumClothingStyleFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClothingStyleNullableWithAggregatesFilter<$PrismaModel> | $Enums.ClothingStyle | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClothingStyleNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClothingStyleNullableFilter<$PrismaModel>
+}
+
+export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedIntWithAggregatesFilter<$PrismaModel> | number
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _avg?: Prisma.NestedFloatFilter<$PrismaModel>
+  _sum?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedIntFilter<$PrismaModel>
+  _max?: Prisma.NestedIntFilter<$PrismaModel>
+}
+
+export type NestedFloatFilter<$PrismaModel = never> = {
+  equals?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  in?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  notIn?: number[] | Prisma.ListFloatFieldRefInput<$PrismaModel>
+  lt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  lte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedFloatFilter<$PrismaModel> | number
 }
 
 

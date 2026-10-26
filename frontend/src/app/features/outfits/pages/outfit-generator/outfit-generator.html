@@ -1,1 +1,113 @@
-<p>outfit-generator works!</p>
+<section class="generator-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">DRIXER · COMBINACIONES</span>
+      <h1>¿Qué te pones hoy?</h1>
+      <p>Encuentra una combinación con las prendas disponibles de tu guardarropa.</p>
+    </div>
+    <div>
+      <a mat-button routerLink="/outfits/saved">Mis outfits</a>
+      <a mat-button routerLink="/wardrobe">Ver mi guardarropa</a>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="message" role="status">Cargando tus prendas...</div>
+  } @else if (error()) {
+    <div class="message" role="alert">
+      <h2>No pudimos cargar tu guardarropa</h2>
+      <p>{{ error() }}</p>
+      <button mat-flat-button type="button" (click)="reload()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="generator-layout">
+      <section class="preferences" aria-labelledby="preferences-heading">
+        <h2 id="preferences-heading">A tu medida</h2>
+        <p>Solo incluimos prendas en estado disponible.</p>
+        <label for="outfit-season">Temporada</label>
+        <select id="outfit-season" [disabled]="saving()" [ngModel]="preferences().season" (ngModelChange)="setSeason($event)">
+          <option value="">Todas las temporadas</option>
+          @for (season of seasons; track season.value) {
+            <option [value]="season.value">{{ season.label }}</option>
+          }
+        </select>
+        <label for="outfit-style">Estilo</label>
+        <select id="outfit-style" [disabled]="saving()" [ngModel]="preferences().style" (ngModelChange)="setStyle($event)">
+          <option value="">Todos los estilos</option>
+          @for (style of styles; track style.value) {
+            <option [value]="style.value">{{ style.label }}</option>
+          }
+        </select>
+        <label class="check-option">
+          <input type="checkbox" [disabled]="saving()" [ngModel]="preferences().outerwear" (ngModelChange)="updatePreferences({outerwear: $event})" />
+          Incluir abrigo o chamarra
+        </label>
+        <label class="check-option">
+          <input type="checkbox" [disabled]="saving()" [ngModel]="preferences().accessory" (ngModelChange)="updatePreferences({accessory: $event})" />
+          Incluir un accesorio
+        </label>
+        <p class="hint">Las prendas deben tener la temporada y el estilo seleccionados. Cada conjunto incluye calzado.</p>
+        <button mat-flat-button type="button" [disabled]="!plan().count || saving()" (click)="generate()">
+          <mat-icon>auto_awesome</mat-icon>
+          {{ outfit().length ? 'Generar otra combinación' : 'Generar outfit' }}
+        </button>
+        @if (plan().count === 1 && outfit().length) {
+          <p class="hint">Esta es la única combinación disponible con estos filtros.</p>
+        }
+        @if (outfit().length) {
+          <button mat-stroked-button type="button" [disabled]="saving() || saved()" (click)="saveOutfit()">
+            {{ saving() ? 'Guardando...' : saved() ? 'Outfit guardado' : 'Guardar outfit' }}
+          </button>
+          @if (saved()) { <a mat-button routerLink="/outfits/saved">Ver mis outfits</a> }
+        }
+        @if (saveError()) { <p role="alert">{{ saveError() }}</p> }
+      </section>
+
+      <section class="result" aria-labelledby="result-heading" aria-live="polite">
+        <h2 id="result-heading">Tu combinación</h2>
+        @if (!total()) {
+          <div class="empty-state">
+            <mat-icon>checkroom</mat-icon>
+            <h3>Tu guardarropa está por estrenar</h3>
+            <p>Agrega tus primeras prendas para empezar a combinar.</p>
+            <a mat-flat-button routerLink="/wardrobe/new">Agregar prenda</a>
+          </div>
+        } @else if (!plan().count) {
+          <div class="empty-state">
+            <mat-icon>checkroom</mat-icon>
+            <h3>Nos faltan prendas para completar el outfit</h3>
+            <p>Con los filtros actuales necesitas:</p>
+            <ul>
+              @for (missing of plan().missing; track missing) { <li>{{ missing }}</li> }
+            </ul>
+            <p>Cambia los filtros o agrega prendas disponibles a tu guardarropa.</p>
+            <a mat-button routerLink="/wardrobe/new">Agregar prenda</a>
+          </div>
+        } @else if (!outfit().length) {
+          <div class="empty-state">
+            <mat-icon>auto_awesome</mat-icon>
+            <h3>Tu próximo look empieza aquí</h3>
+            <p>{{ plan().eligibleCount }} prendas coinciden con tus preferencias. Pulsa Generar outfit para combinarlas.</p>
+          </div>
+        } @else {
+          <div class="outfit-grid">
+            @for (item of outfit(); track item.id) {
+              <article class="outfit-card">
+                @if (item.imageUrl) {
+                  <img [src]="item.imageUrl" [alt]="item.name" />
+                } @else {
+                  <div class="image-placeholder" role="img" [attr.aria-label]="item.name + ': sin fotografía'"><mat-icon>checkroom</mat-icon></div>
+                }
+                <div class="card-copy">
+                  <span>{{ item.category.name }}</span>
+                  <h3>{{ item.name }}</h3>
+                  <p>{{ item.color }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>

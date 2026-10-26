@@ -27,3 +27,13 @@ export type Category = Prisma.CategoryModel
  * 
  */
 export type ClothingItem = Prisma.ClothingItemModel
+/**
+ * Model Outfit
+ * 
+ */
+export type Outfit = Prisma.OutfitModel
+/**
+ * Model OutfitItem
+ * 
+ */
+export type OutfitItem = Prisma.OutfitItemModel

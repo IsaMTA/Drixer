@@ -398,7 +398,9 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Category: 'Category',
-  ClothingItem: 'ClothingItem'
+  ClothingItem: 'ClothingItem',
+  Outfit: 'Outfit',
+  OutfitItem: 'OutfitItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -414,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "category" | "clothingItem"
+    modelProps: "category" | "clothingItem" | "outfit" | "outfitItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -566,6 +568,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Outfit: {
+      payload: Prisma.$OutfitPayload<ExtArgs>
+      fields: Prisma.OutfitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OutfitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OutfitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>
+        }
+        findFirst: {
+          args: Prisma.OutfitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OutfitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>
+        }
+        findMany: {
+          args: Prisma.OutfitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>[]
+        }
+        create: {
+          args: Prisma.OutfitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>
+        }
+        createMany: {
+          args: Prisma.OutfitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OutfitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>[]
+        }
+        delete: {
+          args: Prisma.OutfitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>
+        }
+        update: {
+          args: Prisma.OutfitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>
+        }
+        deleteMany: {
+          args: Prisma.OutfitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OutfitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OutfitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>[]
+        }
+        upsert: {
+          args: Prisma.OutfitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitPayload>
+        }
+        aggregate: {
+          args: Prisma.OutfitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOutfit>
+        }
+        groupBy: {
+          args: Prisma.OutfitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutfitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OutfitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutfitCountAggregateOutputType> | number
+        }
+      }
+    }
+    OutfitItem: {
+      payload: Prisma.$OutfitItemPayload<ExtArgs>
+      fields: Prisma.OutfitItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OutfitItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OutfitItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>
+        }
+        findFirst: {
+          args: Prisma.OutfitItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OutfitItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>
+        }
+        findMany: {
+          args: Prisma.OutfitItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>[]
+        }
+        create: {
+          args: Prisma.OutfitItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>
+        }
+        createMany: {
+          args: Prisma.OutfitItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OutfitItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>[]
+        }
+        delete: {
+          args: Prisma.OutfitItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>
+        }
+        update: {
+          args: Prisma.OutfitItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.OutfitItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OutfitItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OutfitItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.OutfitItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutfitItemPayload>
+        }
+        aggregate: {
+          args: Prisma.OutfitItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOutfitItem>
+        }
+        groupBy: {
+          args: Prisma.OutfitItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutfitItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OutfitItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OutfitItemCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -630,6 +780,27 @@ export const ClothingItemScalarFieldEnum = {
 } as const
 
 export type ClothingItemScalarFieldEnum = (typeof ClothingItemScalarFieldEnum)[keyof typeof ClothingItemScalarFieldEnum]
+
+
+export const OutfitScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  season: 'season',
+  style: 'style',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OutfitScalarFieldEnum = (typeof OutfitScalarFieldEnum)[keyof typeof OutfitScalarFieldEnum]
+
+
+export const OutfitItemScalarFieldEnum = {
+  outfitId: 'outfitId',
+  clothingItemId: 'clothingItemId',
+  position: 'position'
+} as const
+
+export type OutfitItemScalarFieldEnum = (typeof OutfitItemScalarFieldEnum)[keyof typeof OutfitItemScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -757,6 +928,20 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -912,6 +1097,8 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   category?: Prisma.CategoryOmit
   clothingItem?: Prisma.ClothingItemOmit
+  outfit?: Prisma.OutfitOmit
+  outfitItem?: Prisma.OutfitItemOmit
 }
 
 /* Types for Logging */

@@ -1,1 +1,76 @@
-<p>saved-outfits works!</p>
+<section class="saved-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">DRIXER · TU COLECCIÓN</span>
+      <h1>Mis outfits</h1>
+      <p>Tus combinaciones favoritas, listas para volver a usarlas.</p>
+    </div>
+    <div class="actions">
+      <button mat-button type="button" [disabled]="loading() || !!pending()" (click)="reload()">Actualizar</button>
+      <a mat-flat-button routerLink="/outfits/generate">Crear combinación</a>
+    </div>
+  </header>
+  @if (loading()) {
+    <p role="status">Cargando outfits...</p>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <h2>No pudimos cargar tus outfits</h2>
+      <p>{{ error() }}</p>
+      <button mat-flat-button type="button" (click)="reload()">Reintentar</button>
+    </div>
+  } @else {
+    @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+    <div class="saved-grid">
+      @for (outfit of outfits(); track outfit.id) {
+        <article class="saved-card" [attr.aria-label]="outfit.name">
+          <div class="card-header">
+            <div>
+              <h2>{{ outfit.name }}</h2>
+              <p>{{ seasonLabel(outfit) }} · {{ styleLabel(outfit) }}</p>
+            </div>
+            <span class="availability" [class.unavailable]="!available(outfit)">{{ available(outfit) ? 'Disponible' : 'Prendas no disponibles' }}</span>
+          </div>
+          <div class="garments">
+            @for (entry of outfit.items; track entry.clothingItemId) {
+              <figure>
+                @if (entry.clothingItem.imageUrl) {
+                  <img [src]="entry.clothingItem.imageUrl" [alt]="entry.clothingItem.name" loading="lazy" />
+                } @else {
+                  <div class="image-placeholder" role="img" [attr.aria-label]="entry.clothingItem.name + ': sin fotografía'"><mat-icon>checkroom</mat-icon></div>
+                }
+                <figcaption>{{ entry.clothingItem.name }}</figcaption>
+                @if (entry.clothingItem.status !== 'CLEAN') {
+                  <span class="garment-status">{{ entry.clothingItem.status === 'DIRTY' ? 'Sucia' : 'En lavado' }}</span>
+                }
+              </figure>
+            }
+          </div>
+          <p class="date">Guardado el {{ outfit.createdAt | date:'dd/MM/yyyy' }}</p>
+          @if (!available(outfit)) { <p class="hint">El outfit sigue guardado. Revisa el estado de sus prendas en el guardarropa.</p> }
+          @if (editingId() === outfit.id) {
+            <form class="rename-form" (ngSubmit)="rename(outfit)">
+              <label [for]="'name-' + outfit.id">Nombre del outfit</label>
+              <input [id]="'name-' + outfit.id" name="outfitName" maxlength="80" required [disabled]="!!pending()" [ngModel]="editingName()" (ngModelChange)="editingName.set($event)" />
+              <div class="actions">
+                <button mat-flat-button type="submit" [disabled]="!!pending() || !editingName().trim() || editingName().trim().length > 80">Guardar nombre</button>
+                <button mat-button type="button" [disabled]="!!pending()" (click)="editingId.set(null)">Cancelar</button>
+              </div>
+            </form>
+          } @else {
+            <div class="actions">
+              <button mat-button type="button" [disabled]="!!pending()" (click)="startRename(outfit)" [attr.aria-label]="'Renombrar ' + outfit.name">Renombrar</button>
+              <button mat-button type="button" [disabled]="!!pending()" (click)="confirmDelete(outfit)" [attr.aria-label]="'Eliminar ' + outfit.name">Eliminar</button>
+            </div>
+          }
+        </article>
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>bookmark_border</mat-icon>
+          <h2>Tu colección comienza con un outfit</h2>
+          <p>Genera una combinación y guárdala con un nombre para encontrarla aquí.</p>
+          <a mat-flat-button routerLink="/outfits/generate">Generar mi primer outfit</a>
+        </div>
+      }
+    </div>
+  }
+</section>

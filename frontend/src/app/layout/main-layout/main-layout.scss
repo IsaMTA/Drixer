@@ -38,7 +38,10 @@
     color: #777;
     text-decoration: none;
     font-size: 11px;
-    min-width: 64px;
+    min-width: 0;
+    flex: 1;
+    min-height: 44px;
+    justify-content: center;
 
     &.active {
       color: #252525;

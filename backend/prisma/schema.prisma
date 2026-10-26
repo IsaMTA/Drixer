@@ -58,7 +58,32 @@ model ClothingItem {
   styles     ClothingStyle[]
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
+  outfitItems OutfitItem[]
 
   @@index([categoryId])
   @@map("clothing_items")
+}
+
+model Outfit {
+  id        String          @id @default(uuid())
+  name      String
+  season    ClothingSeason?
+  style     ClothingStyle?
+  items     OutfitItem[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@map("outfits")
+}
+
+model OutfitItem {
+  outfitId       String
+  clothingItemId String
+  position       Int
+  outfit         Outfit       @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  clothingItem   ClothingItem @relation(fields: [clothingItemId], references: [id], onDelete: Restrict)
+
+  @@id([outfitId, clothingItemId])
+  @@index([clothingItemId])
+  @@map("outfit_items")
 }

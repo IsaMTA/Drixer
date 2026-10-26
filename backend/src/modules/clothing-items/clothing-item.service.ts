@@ -103,6 +103,11 @@ export class ClothingItemService {
   static async delete(id: string) {
     await this.findById(id);
 
+    const used = await prisma.outfitItem.count({ where: { clothingItemId: id } });
+    if (used) {
+      throw new ClothingItemError('La prenda pertenece a un outfit guardado. Elimina primero ese outfit.', 409);
+    }
+
     await prisma.clothingItem.delete({
       where: { id },
     });

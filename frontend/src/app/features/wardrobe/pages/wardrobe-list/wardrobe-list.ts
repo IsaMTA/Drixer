@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { ClothingCard } from '../../components/clothing-card/clothing-card';
 import { ClothingItem, ClothingStatus } from '../../models/clothing-item.model';
@@ -98,8 +99,10 @@ export class WardrobeList implements OnInit {
         await this.wardrobe.deleteItem(item.id);
 
         this.notification.success('Prenda eliminada correctamente.');
-      } catch {
-        this.notification.error('No fue posible eliminar la prenda.');
+      } catch (error) {
+        this.notification.error(error instanceof HttpErrorResponse && error.status === 409
+          ? (error.error?.error ?? 'La prenda pertenece a un outfit guardado. Elimina primero ese outfit.')
+          : 'No fue posible eliminar la prenda.');
       } finally {
         this.pending.update(ids => { const next = new Set(ids); next.delete(item.id); return next; });
       }

@@ -1,0 +1,33 @@
+.generator-page { max-width: 1200px; margin: 0 auto; }
+.page-header { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 32px; }
+.eyebrow { font-size: 11px; letter-spacing: 2px; color: #777; }
+h1 { font-size: clamp(28px, 4vw, 36px); margin: 10px 0; }
+h2 { font-size: 21px; margin: 0 0 16px; }
+p { color: #666; line-height: 1.6; }
+.generator-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+.preferences, .result, .message { background: #fff; border: 1px solid #e8e6e1; border-radius: 18px; padding: 24px; }
+.preferences { display: flex; flex-direction: column; gap: 14px; }
+.preferences h2, .preferences p { margin: 0; }
+label { font-size: 14px; font-weight: 500; }
+select { width: 100%; min-height: 44px; border: 1px solid #c9c6c0; background: white; color: #252525; border-radius: 9px; padding: 10px; font: inherit; }
+.check-option { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; }
+input[type='checkbox'] { width: 18px; height: 18px; accent-color: #7c27c8; flex-shrink: 0; }
+.hint { font-size: 13px; }
+.empty-state { padding: 40px 12px; text-align: center; }
+.empty-state > mat-icon { color: #8147ab; font-size: 38px; width: 40px; height: 40px; }
+.empty-state h3 { font-size: 22px; }
+.empty-state ul { display: inline-block; text-align: left; color: #555; line-height: 1.8; margin: 0; padding-left: 22px; }
+.outfit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.outfit-card { overflow: hidden; border: 1px solid #e8e6e1; border-radius: 12px; }
+.outfit-card img, .image-placeholder { width: 100%; aspect-ratio: 1; object-fit: contain; background: #f7f5f2; }
+.image-placeholder { display: grid; place-items: center; color: #888; }
+.card-copy { padding: 14px; }
+.card-copy span { color: #777; font-size: 12px; }
+.card-copy h3 { margin: 6px 0; font-size: 17px; overflow-wrap: anywhere; }
+.card-copy p { margin: 0; font-size: 13px; }
+@media (max-width: 767px) {
+  .page-header { align-items: start; flex-direction: column; gap: 4px; }
+  .generator-layout { grid-template-columns: minmax(0, 1fr); }
+  .preferences, .result { padding: 20px; }
+}
+@media (max-width: 380px) { .outfit-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -5,6 +5,7 @@ import { Prisma } from "../generated/prisma/client.js";
 
 import { CategoryError } from "../modules/categories/category.service.js";
 import { ClothingItemError } from "../modules/clothing-items/clothing-item.service.js";
+import { OutfitError } from '../modules/outfits/outfit.service.js';
 
 export const errorMiddleware: ErrorRequestHandler = (
   error,
@@ -12,6 +13,10 @@ export const errorMiddleware: ErrorRequestHandler = (
   res,
   _next,
 ) => {
+  if (error instanceof OutfitError) {
+    res.status(error.statusCode).json({ message: error.message });
+    return;
+  }
   if (error instanceof ZodError) {
     res.status(400).json({
       message: "Datos inválidos",
