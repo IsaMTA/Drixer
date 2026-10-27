@@ -82,8 +82,8 @@ Respuesta esperada:
 - [x] Gestión de categorías con almacenamiento local
 - [x] Configuración de Node.js y Express
 - [x] Configuración de TypeScript
-- [ ] Configuración de PostgreSQL y Prisma
-- [ ] API REST de categorías
-- [ ] Integración Angular con PostgreSQL
-- [ ] Gestión persistente de prendas
-- [ ] Creación y administración de outfits
+- [x] Configuración de PostgreSQL y Prisma
+- [x] API REST de categorías
+- [x] Integración Angular con PostgreSQL
+- [x] Gestión persistente de prendas
+- [x] Creación y administración de outfits
