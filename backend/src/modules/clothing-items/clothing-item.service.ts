@@ -2,6 +2,7 @@
 import { prisma } from '../../config/prisma.js';
 
 import type {
+  ClothingFilters,
   CreateClothingItemInput,
   UpdateClothingItemInput,
 } from './clothing-item.schema.js';
@@ -17,9 +18,16 @@ export class ClothingItemError extends Error {
 }
 
 export class ClothingItemService {
-  static async findAll(userId: string) {
+  static async findAll(userId: string, filters?: ClothingFilters) {
     return prisma.clothingItem.findMany({
-      where: { userId },
+      where: {
+        userId,
+        ...(filters?.categoryIds.length ? { categoryId: { in: filters.categoryIds } } : {}),
+        ...(filters?.status ? { status: filters.status } : {}),
+        ...(filters?.colors.length ? { color: { in: filters.colors } } : {}),
+        ...(filters?.seasons.length ? { seasons: { hasSome: filters.seasons } } : {}),
+        ...(filters?.styles.length ? { styles: { hasSome: filters.styles } } : {}),
+      },
       include: {
         category: {
           select: {

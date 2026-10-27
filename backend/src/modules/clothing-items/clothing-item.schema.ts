@@ -68,3 +68,17 @@ export type CreateClothingItemInput = z.infer<
 export type UpdateClothingItemInput = z.infer<
   typeof updateClothingItemSchema
 >;
+
+// Repeated query parameters permit multiple selections, while status stays singular.
+const multiple = <T extends z.ZodType>(schema: T) => z.preprocess(
+  value => value === undefined ? [] : Array.isArray(value) ? value : [value],
+  z.array(schema).max(100),
+);
+export const clothingFiltersSchema = z.object({
+  categoryIds: multiple(z.uuid()),
+  status: clothingStatusSchema.optional(),
+  colors: multiple(z.string().trim().min(1).max(60)),
+  seasons: multiple(clothingSeasonSchema),
+  styles: multiple(clothingStyleSchema),
+}).strict();
+export type ClothingFilters = z.infer<typeof clothingFiltersSchema>;

@@ -13,43 +13,76 @@
   </header>
 
   <div class="filters">
-    <div class="category-filters">
-      @for (category of categories(); track category) {
-        <button
-          type="button"
-          [class.active]="selectedCategory() === category"
-          (click)="selectedCategory.set(category)"
-        >
-          {{ category }}
-        </button>
+    <div class="applied-filters" aria-label="Filtros aplicados">
+      @for (pill of pills(); track pill.key + pill.value) {
+        <span class="filter-pill">{{ pill.label }}
+          <button type="button" [attr.aria-label]="'Quitar ' + pill.label" (click)="removeFilter(pill.key, pill.value)">×</button>
+        </span>
+      }
+      @if (pills().length) {
+        <button class="clear-filters" type="button" (click)="clearFilters()">Limpiar filtros</button>
       }
     </div>
-
-    <label class="status-filter">
-      Estado
-      <select
-        #statusSelect
-        [value]="selectedStatus()"
-        (change)="selectedStatus.set(statusSelect.value)"
-      >
-        <option value="ALL">Todos</option>
-        <option value="CLEAN">Disponibles</option>
-        <option value="DIRTY">Sucias</option>
-        <option value="WASHING">En lavado</option>
-      </select>
-    </label>
+    <button type="button" class="filter-trigger" aria-haspopup="dialog" (click)="openFilters(filterPanel)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="white"/><circle cx="15" cy="17" r="3" fill="white"/></svg>
+      Filtros @if (pills().length) { <span class="filter-badge">{{ pills().length }}</span> }
+    </button>
   </div>
+
+  <ng-template #filterPanel>
+    <section class="filter-panel">
+      <header class="panel-header">
+        <div><h2 id="filters-title">Filtrar prendas</h2><p>Selecciona una o varias opciones por grupo.</p></div>
+        <button type="button" class="close-filters" aria-label="Cerrar filtros" (click)="closeFilters()">×</button>
+      </header>
+      <div class="panel-content">
+        <details class="filter-group">
+          <summary>Estado<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+          <fieldset aria-label="Estado">
+          <p class="selection-hint">Selecciona uno</p>
+          <div class="status-options">
+          <label class="filter-option"><input type="radio" name="clothing-status" [checked]="!filters().status" (change)="toggle('status', '')" />Todos</label>
+          @for (status of statuses; track status.value) {
+            <label class="filter-option"><input type="radio" name="clothing-status" [checked]="selected('status', status.value)" (change)="toggle('status', status.value)" />{{ status.label }}</label>
+          }
+          </div>
+          </fieldset>
+        </details>
+        @for (group of groups(); track group.key) {
+          <details class="filter-group">
+            <summary>{{ group.label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+            <fieldset [attr.aria-label]="group.label">
+            <p class="selection-hint">Selección múltiple</p>
+            @if (group.key === 'categoryIds' && categoryError()) {
+              <p role="alert">{{ categoryError() }}</p><button type="button" (click)="loadCategories()">Reintentar categorías</button>
+            }
+            <div class="filter-options">
+              @for (option of group.options; track option.value) {
+                <label class="filter-option"><input type="checkbox" [checked]="selected(group.key, option.value)" (change)="toggle(group.key, option.value)" />{{ option.label }}</label>
+              } @empty { <p>No hay opciones disponibles.</p> }
+            </div>
+            </fieldset>
+          </details>
+        }
+      </div>
+      <footer class="panel-footer">
+        <button type="button" class="clear-filters" [disabled]="!pills().length" (click)="clearFilters()">Limpiar filtros</button>
+        <button type="button" class="view-results" (click)="closeFilters()">Ver prendas</button>
+        <p aria-live="polite">@if (loading()) { Actualizando prendas… } @else if (error()) { {{ error() }} } @else { {{ items().length }} prendas encontradas }</p>
+      </footer>
+    </section>
+  </ng-template>
 
   @if (loading()) {
     <p role="status">Cargando guardarropa...</p>
   } @else if (error()) {
     <p role="alert">{{ error() }}</p>
-    <button type="button" (click)="ngOnInit()">Reintentar</button>
+    <button type="button" (click)="refresh()">Reintentar</button>
   } @else {
-  <div class="results-count">{{ filteredItems().length }} prendas encontradas</div>
+  <div class="results-count" aria-live="polite">{{ items().length }} prendas encontradas</div>
 
   <div class="clothing-grid">
-    @for (item of filteredItems(); track item.id) {
+    @for (item of items(); track item.id) {
       <app-clothing-card
         [item]="item"
         (statusChange)="changeStatus($event)"
@@ -58,7 +91,7 @@
     } @empty {
       <div class="empty-state">
         <h2>No encontramos prendas</h2>
-        <p>Prueba con otra categoría o estado.</p>
+        <p>Prueba quitando algún filtro o limpia todos para ver tus prendas.</p>
       </div>
     }
   </div>

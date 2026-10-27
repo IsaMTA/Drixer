@@ -4,6 +4,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { ClothingItemService } from './clothing-item.service.js';
 
 import {
+  clothingFiltersSchema,
   createClothingItemSchema,
   updateClothingItemSchema,
   clothingItemIdSchema,
@@ -11,12 +12,12 @@ import {
 
 export class ClothingItemController {
   static async findAll(
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
   ): Promise<void> {
     try {
-      const items = await ClothingItemService.findAll(res.locals.userId);
+      const items = await ClothingItemService.findAll(res.locals.userId, clothingFiltersSchema.parse(req.query));
 
       res.status(200).json(items);
     } catch (error) {

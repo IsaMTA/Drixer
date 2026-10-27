@@ -7,11 +7,12 @@ import {
   signal,
 } from '@angular/core';
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 import {
   ClothingItem,
+  ClothingFilters,
   ClothingItemInput,
   ClothingStatus,
 } from '../models/clothing-item.model';
@@ -42,6 +43,16 @@ export class Wardrobe {
       item => item.status === 'CLEAN'
     )
   );
+
+  async findFiltered(filters: ClothingFilters): Promise<ClothingItem[]> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (Array.isArray(value)) {
+        for (const entry of value) params = params.append(key, entry);
+      } else if (value) params = params.set(key, value);
+    }
+    return firstValueFrom(this.http.get<ClothingItem[]>(`${API_URL}/clothing-items`, { params }));
+  }
 
   async loadFromApi(): Promise<void> {
     this.loadingState.set(true);

@@ -24,6 +24,19 @@ describe('Wardrobe', () => {
   });
   afterEach(() => http.verify());
 
+  it('sends repeated filter values without replacing the shared wardrobe collection', async () => {
+    const pending = service.findFiltered({categoryIds: ['one', 'two'], colors: ['Azul', 'Negro'], status: 'DIRTY', seasons: ['WINTER'], styles: ['CASUAL']});
+    const request = http.expectOne(r => r.url === `${API_URL}/clothing-items`);
+    expect(request.request.params.getAll('categoryIds')).toEqual(['one', 'two']);
+    expect(request.request.params.getAll('colors')).toEqual(['Azul', 'Negro']);
+    expect(request.request.params.get('status')).toBe('DIRTY');
+    expect(request.request.params.getAll('seasons')).toEqual(['WINTER']);
+    expect(request.request.params.getAll('styles')).toEqual(['CASUAL']);
+    request.flush([item]);
+    expect(await pending).toEqual([item]);
+    expect(service.items()).toEqual([]);
+  });
+
   async function load(): Promise<void> {
     const pending = service.loadFromApi();
     http.expectOne(`${API_URL}/clothing-items`).flush([item]);

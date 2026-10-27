@@ -1,4 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Overlay } from '@angular/cdk/overlay';
+import { Dialog, DialogRef, DialogModule } from '@angular/cdk/dialog';
+import { TemplateRef } from '@angular/core';
+import { Category } from '../../services/category';
+import { COLORS, SEASONS, STYLES } from '../../data/clothing-options';
+import { ClothingFilters } from '../../models/clothing-item.model';
+import { Component, computed, inject, signal, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,47 +21,101 @@ import { DeleteClothingDialog } from '../../components/delete-clothing-dialog/de
 @Component({
   selector: 'app-wardrobe-list',
   standalone: true,
-  imports: [ClothingCard, RouterLink],
+  imports: [ClothingCard, RouterLink, DialogModule],
   templateUrl: './wardrobe-list.html',
   styleUrl: './wardrobe-list.scss',
 })
-export class WardrobeList implements OnInit {
+export class WardrobeList implements OnInit, OnDestroy {
   private readonly wardrobe = inject(Wardrobe);
   private readonly dialog = inject(MatDialog);
   private readonly notification = inject(Notification);
 
-  readonly items = this.wardrobe.items;
-  readonly loading = this.wardrobe.loading;
-  readonly error = this.wardrobe.error;
+  private readonly categoryService = inject(Category);
+  private readonly filterDialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
+  private panelRef?: DialogRef;
+  private requestId = 0;
+  readonly items = signal<ClothingItem[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
   readonly pending = signal<Set<string>>(new Set());
-
-  readonly selectedCategory = signal('Todas');
-  readonly selectedStatus = signal('ALL');
-
-  readonly categories = computed(() => [
-    'Todas',
-    ...new Set(this.items().map((item) => item.category.name)),
+  readonly filters = signal<ClothingFilters>({});
+  readonly categories = this.categoryService.categories;
+  readonly categoryError = this.categoryService.error;
+  readonly colors = COLORS;
+  readonly seasons = SEASONS;
+  readonly styles = STYLES;
+  readonly statuses = [
+    { value: 'CLEAN', label: 'Disponibles' },
+    { value: 'DIRTY', label: 'Sucias' },
+    { value: 'WASHING', label: 'En lavado' },
+  ] as const;
+  readonly groups = computed(() => [
+    { key: 'categoryIds' as const, label: 'Categoría', options: this.categories().map(c => ({value: c.id, label: c.name})) },
+    { key: 'colors' as const, label: 'Color', options: this.colors.map(c => ({value: c, label: c})) },
+    { key: 'seasons' as const, label: 'Temporada', options: this.seasons },
+    { key: 'styles' as const, label: 'Estilo', options: this.styles },
   ]);
-
-  readonly filteredItems = computed(() =>
-    this.items().filter((item) => {
-      const categoryMatches =
-        this.selectedCategory() === 'Todas' || item.category.name === this.selectedCategory();
-
-      const statusMatches =
-        this.selectedStatus() === 'ALL' || item.status === this.selectedStatus();
-
-      return categoryMatches && statusMatches;
-    }),
-  );
+  readonly pills = computed(() => {
+    const filters = this.filters();
+    const pills: {key: keyof ClothingFilters; value: string; label: string}[] = [];
+    for (const group of this.groups()) {
+      for (const value of filters[group.key] ?? []) {
+        pills.push({ key: group.key, value, label: `${group.label}: ${group.options.find(o => o.value === value)?.label ?? value}` });
+      }
+    }
+    if (filters.status) pills.push({key: 'status', value: filters.status,
+      label: `Estado: ${this.statuses.find(s => s.value === filters.status)?.label}`});
+    return pills;
+  });
 
   async ngOnInit(): Promise<void> {
+    await Promise.all([this.refresh(), this.loadCategories()]);
+  }
+  async loadCategories(): Promise<void> {
+    try { await this.categoryService.loadFromApi(); } catch { /* Error shown in panel. */ }
+  }
+  async refresh(): Promise<void> {
+    const id = ++this.requestId;
+    this.loading.set(true);
+    this.error.set(null);
     try {
-      await this.wardrobe.loadFromApi();
-    } catch (error) {
-      console.error('No fue posible cargar el guardarropa:', error);
+      const items = await this.wardrobe.findFiltered(this.filters());
+      if (id === this.requestId) this.items.set(items);
+    } catch {
+      if (id === this.requestId) this.error.set('No fue posible cargar las prendas.');
+    } finally {
+      if (id === this.requestId) this.loading.set(false);
     }
   }
+  openFilters(template: TemplateRef<unknown>): void {
+    this.panelRef = this.filterDialog.open(template, {
+      ariaLabelledBy: 'filters-title', panelClass: 'wardrobe-filter-dialog',
+      width: '100vw', maxWidth: '440px', height: '100dvh',
+      positionStrategy: this.overlay.position().global().top('0').right('0'), autoFocus: 'first-tabbable',
+    });
+  }
+  closeFilters(): void { this.panelRef?.close(); }
+  ngOnDestroy(): void { ++this.requestId; this.closeFilters(); }
+  selected(key: keyof ClothingFilters, value: string): boolean {
+    const current = this.filters()[key];
+    return Array.isArray(current) ? (current as string[]).includes(value) : current === value;
+  }
+  toggle(key: keyof ClothingFilters, value: string): void {
+    if (key === 'status') {
+      this.filters.update(f => ({...f, status: value ? value as ClothingStatus : undefined}));
+    } else {
+      this.filters.update(f => {
+        const values: string[] = f[key] ?? [];
+        return {...f, [key]: values.includes(value) ? values.filter(v => v !== value) : [...values, value]};
+      });
+    }
+    void this.refresh();
+  }
+  removeFilter(key: keyof ClothingFilters, value: string): void {
+    this.toggle(key, key === 'status' ? '' : value);
+  }
+  clearFilters(): void { this.filters.set({}); void this.refresh(); }
 
   async changeStatus(event: { item: ClothingItem; status: ClothingStatus }): Promise<void> {
     if (this.pending().has(event.item.id)) return;
@@ -66,6 +126,7 @@ export class WardrobeList implements OnInit {
     this.pending.update(ids => new Set(ids).add(event.item.id));
     try {
       await this.wardrobe.updateStatus(event.item.id, event.status);
+      await this.refresh();
 
       const labels: Record<ClothingStatus, string> = {
         CLEAN: 'Disponible',
@@ -97,6 +158,7 @@ export class WardrobeList implements OnInit {
 
       try {
         await this.wardrobe.deleteItem(item.id);
+        await this.refresh();
 
         this.notification.success('Prenda eliminada correctamente.');
       } catch (error) {
@@ -109,3 +171,4 @@ export class WardrobeList implements OnInit {
     });
   }
 }
+

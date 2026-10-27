@@ -44,3 +44,11 @@ export interface ClothingItem {
 export type ClothingItemInput = Pick<ClothingItem,
   'name' | 'categoryId' | 'color' | 'imageUrl' | 'status' | 'seasons' | 'styles'
 >;
+
+export interface ClothingFilters {
+  categoryIds?: string[];
+  status?: ClothingStatus;
+  colors?: string[];
+  seasons?: ClothingSeason[];
+  styles?: ClothingStyle[];
+}

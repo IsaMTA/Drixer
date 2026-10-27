@@ -150,3 +150,5 @@ body {
 .mat-mdc-snack-bar-container .mdc-snackbar__surface {
   border-radius: 12px !important;
 }
+
+@media (max-width: 767px) { .cdk-overlay-pane.wardrobe-filter-dialog { max-width: 100vw !important; } }
