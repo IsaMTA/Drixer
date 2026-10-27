@@ -16,7 +16,7 @@ export class ClothingItemController {
     next: NextFunction
   ): Promise<void> {
     try {
-      const items = await ClothingItemService.findAll();
+      const items = await ClothingItemService.findAll(res.locals.userId);
 
       res.status(200).json(items);
     } catch (error) {
@@ -32,7 +32,7 @@ export class ClothingItemController {
     try {
       const { id } = clothingItemIdSchema.parse(req.params);
 
-      const item = await ClothingItemService.findById(id);
+      const item = await ClothingItemService.findById(id, res.locals.userId);
 
       res.status(200).json(item);
     } catch (error) {
@@ -48,7 +48,7 @@ export class ClothingItemController {
     try {
       const data = createClothingItemSchema.parse(req.body);
 
-      const item = await ClothingItemService.create(data);
+      const item = await ClothingItemService.create(data, res.locals.userId);
 
       res.status(201).json(item);
     } catch (error) {
@@ -65,7 +65,7 @@ export class ClothingItemController {
       const { id } = clothingItemIdSchema.parse(req.params);
       const data = updateClothingItemSchema.parse(req.body);
 
-      const item = await ClothingItemService.update(id, data);
+      const item = await ClothingItemService.update(id, data, res.locals.userId);
 
       res.status(200).json(item);
     } catch (error) {
@@ -81,7 +81,7 @@ export class ClothingItemController {
     try {
       const { id } = clothingItemIdSchema.parse(req.params);
 
-      await ClothingItemService.delete(id);
+      await ClothingItemService.delete(id, res.locals.userId);
 
       res.status(204).send();
     } catch (error) {

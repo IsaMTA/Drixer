@@ -16,20 +16,20 @@ const include = {
 };
 
 export class OutfitService {
-  static findAll() {
-    return prisma.outfit.findMany({ include, orderBy: { createdAt: 'desc' } });
+  static findAll(userId: string) {
+    return prisma.outfit.findMany({ where: { userId }, include, orderBy: { createdAt: 'desc' } });
   }
 
-  static async findById(id: string) {
-    const outfit = await prisma.outfit.findUnique({ where: { id }, include });
+  static async findById(id: string, userId: string) {
+    const outfit = await prisma.outfit.findUnique({ where: { id, userId }, include });
     if (!outfit) throw new OutfitError('El outfit no existe.', 404);
     return outfit;
   }
 
-  static async create(data: CreateOutfitInput) {
+  static async create(data: CreateOutfitInput, userId: string) {
     return prisma.$transaction(async tx => {
       const items = await tx.clothingItem.findMany({
-        where: { id: { in: data.clothingItemIds } }, include: { category: true },
+        where: { userId, id: { in: data.clothingItemIds } }, include: { category: true },
       });
       if (items.length !== data.clothingItemIds.length) {
         throw new OutfitError('Una o más prendas ya no existen. Genera otra combinación.', 400);
@@ -49,6 +49,7 @@ export class OutfitService {
       }
       return tx.outfit.create({
         data: {
+          userId,
           name: data.name, season: data.season, style: data.style,
           items: { create: data.clothingItemIds.map((clothingItemId, position) => ({ clothingItemId, position })) },
         }, include,
@@ -56,11 +57,11 @@ export class OutfitService {
     });
   }
 
-  static rename(id: string, name: string) {
-    return prisma.outfit.update({ where: { id }, data: { name }, include });
+  static rename(id: string, name: string, userId: string) {
+    return prisma.outfit.update({ where: { id, userId }, data: { name }, include });
   }
 
-  static async delete(id: string) {
-    await prisma.outfit.delete({ where: { id } });
+  static async delete(id: string, userId: string) {
+    await prisma.outfit.delete({ where: { id, userId } });
   }
 }

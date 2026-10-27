@@ -17,8 +17,9 @@ export class ClothingItemError extends Error {
 }
 
 export class ClothingItemService {
-  static async findAll() {
+  static async findAll(userId: string) {
     return prisma.clothingItem.findMany({
+      where: { userId },
       include: {
         category: {
           select: {
@@ -34,9 +35,9 @@ export class ClothingItemService {
     });
   }
 
-  static async findById(id: string) {
+  static async findById(id: string, userId: string) {
     const item = await prisma.clothingItem.findUnique({
-      where: { id },
+      where: { id, userId },
       include: {
         category: {
           select: {
@@ -58,11 +59,11 @@ export class ClothingItemService {
     return item;
   }
 
-  static async create(data: CreateClothingItemInput) {
-    await this.ensureCategoryExists(data.categoryId);
+  static async create(data: CreateClothingItemInput, userId: string) {
+    await this.ensureCategoryExists(data.categoryId, userId);
 
     return prisma.clothingItem.create({
-      data,
+      data: { ...data, userId },
       include: {
         category: {
           select: {
@@ -77,17 +78,18 @@ export class ClothingItemService {
 
   static async update(
     id: string,
-    data: UpdateClothingItemInput
+    data: UpdateClothingItemInput,
+    userId: string
   ) {
-    await this.findById(id);
+    await this.findById(id, userId);
 
     if (data.categoryId !== undefined) {
-      await this.ensureCategoryExists(data.categoryId);
+      await this.ensureCategoryExists(data.categoryId, userId);
     }
 
     return prisma.clothingItem.update({
-      where: { id },
-      data,
+      where: { id, userId },
+      data: { ...data, userId },
       include: {
         category: {
           select: {
@@ -100,8 +102,8 @@ export class ClothingItemService {
     });
   }
 
-  static async delete(id: string) {
-    await this.findById(id);
+  static async delete(id: string, userId: string) {
+    await this.findById(id, userId);
 
     const used = await prisma.outfitItem.count({ where: { clothingItemId: id } });
     if (used) {
@@ -109,15 +111,16 @@ export class ClothingItemService {
     }
 
     await prisma.clothingItem.delete({
-      where: { id },
+      where: { id, userId },
     });
   }
 
   private static async ensureCategoryExists(
-    categoryId: string
+    categoryId: string,
+    userId: string
   ) {
     const category = await prisma.category.findUnique({
-      where: { id: categoryId },
+      where: { id: categoryId, userId },
     });
 
     if (!category) {

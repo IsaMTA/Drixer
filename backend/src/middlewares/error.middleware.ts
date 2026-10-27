@@ -1,3 +1,4 @@
+import { AuthError } from '../modules/auth/auth.service.js';
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 
@@ -13,6 +14,10 @@ export const errorMiddleware: ErrorRequestHandler = (
   res,
   _next,
 ) => {
+  if (error instanceof AuthError) {
+    res.status(error.statusCode).json({message: error.message, ...(error.field ? {field: error.field} : {})});
+    return;
+  }
   if (error instanceof OutfitError) {
     res.status(error.statusCode).json({ message: error.message });
     return;

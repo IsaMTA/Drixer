@@ -14,7 +14,7 @@ export class CategoryController {
     next: NextFunction
   ) {
     try {
-      const categories = await CategoryService.findAll();
+      const categories = await CategoryService.findAll(res.locals.userId);
       res.json(categories);
     } catch (error) {
       next(error);
@@ -28,7 +28,7 @@ export class CategoryController {
   ) {
     try {
       const id = categoryIdSchema.parse(req.params.id);
-      const category = await CategoryService.findById(id);
+      const category = await CategoryService.findById(id, res.locals.userId);
       res.json(category);
     } catch (error) {
       next(error);
@@ -42,7 +42,7 @@ export class CategoryController {
   ) {
     try {
       const data = categorySchema.parse(req.body);
-      const category = await CategoryService.create(data);
+      const category = await CategoryService.create(data, res.locals.userId);
 
       res.status(201).json(category);
     } catch (error) {
@@ -59,7 +59,7 @@ export class CategoryController {
       const id = categoryIdSchema.parse(req.params.id);
       const data = categorySchema.parse(req.body);
 
-      const category = await CategoryService.update(id, data);
+      const category = await CategoryService.update(id, data, res.locals.userId);
       res.json(category);
     } catch (error) {
       next(error);
@@ -73,7 +73,7 @@ export class CategoryController {
   ) {
     try {
       const id = categoryIdSchema.parse(req.params.id);
-      await CategoryService.delete(id);
+      await CategoryService.delete(id, res.locals.userId);
 
       res.status(204).send();
     } catch (error) {

@@ -1,1 +1,40 @@
-<p>login works!</p>
+<main class="auth-layout">
+  <aside class="brand-panel" aria-label="Drixer, tu guardarropa digital">
+    <a class="brand" routerLink="/login"><span class="brand-mark">D</span> drixer</a>
+    <div class="brand-story">
+      <span class="eyebrow">MENOS DUDAS. MÁS ESTILO.</span>
+      <h2>Un guardarropa.<br />Infinitas <em>posibilidades.</em></h2>
+      <p>Redescubre lo que tienes y encuentra una nueva forma de llevarlo.</p>
+      <div class="style-labels" aria-hidden="true"><span>Tu ropa</span><span>Tu inspiración</span><span>Tu espacio</span></div>
+    </div>
+    <span class="brand-note">El mejor estilo empieza por ser tú.</span>
+  </aside>
+  <section class="form-panel">
+    <div class="form-content login-content">
+      <a class="mobile-brand brand" routerLink="/login"><span class="brand-mark">D</span> drixer</a>
+      <span class="eyebrow">BIENVENIDO DE NUEVO</span>
+      <h1>Tu estilo,<br /><em>de vuelta.</em></h1>
+      <p class="intro">Tu guardarropa te espera. Entra y dale una nueva vuelta a lo que ya tienes.</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <fieldset [disabled]="saving()">
+          <div class="field">
+            <label for="login-identifier">Correo electrónico o usuario</label>
+            <input id="login-identifier" formControlName="identifier" autocomplete="username" placeholder="tucorreo@ejemplo.com o tu usuario" maxlength="254" [attr.aria-invalid]="form.controls.identifier.touched && form.controls.identifier.invalid" aria-describedby="login-identifier-help" />
+            <span id="login-identifier-help" class="field-message error">@if (form.controls.identifier.touched && form.controls.identifier.invalid) { Ingresa tu correo o nombre de usuario. }</span>
+          </div>
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <div class="password-field">
+              <input id="login-password" formControlName="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" maxlength="128" aria-describedby="login-password-help" />
+              <button type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">{{ showPassword() ? 'Ocultar' : 'Ver' }}</button>
+            </div>
+            <span id="login-password-help" class="field-message error">@if (form.controls.password.touched && form.controls.password.invalid) { Ingresa tu contraseña. }</span>
+          </div>
+          @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <button class="primary-button" type="submit" [disabled]="saving()">{{ saving() ? 'Entrando...' : 'Entrar a mi guardarropa' }} <span aria-hidden="true">↗</span></button>
+        </fieldset>
+      </form>
+      <p class="switch-form">¿Tu primera vez aquí? <a routerLink="/register">Crea tu cuenta</a></p>
+    </div>
+  </section>
+</main>

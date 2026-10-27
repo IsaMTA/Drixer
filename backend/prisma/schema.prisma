@@ -18,13 +18,16 @@ enum ClothingType {
 
 model Category {
   id        String         @id @default(uuid())
-  name      String         @unique
+  name      String
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   type      ClothingType
   items     ClothingItem[]
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
   @@map("categories")
+  @@unique([userId, name])
 }
 
 enum ClothingStatus {
@@ -48,6 +51,8 @@ enum ClothingStyle {
 
 model ClothingItem {
   id         String           @id @default(uuid())
+  userId     String?
+  user       User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
   name       String
   categoryId String
   category   Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
@@ -61,11 +66,14 @@ model ClothingItem {
   outfitItems OutfitItem[]
 
   @@index([categoryId])
+  @@index([userId])
   @@map("clothing_items")
 }
 
 model Outfit {
   id        String          @id @default(uuid())
+  userId    String?
+  user      User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
   name      String
   season    ClothingSeason?
   style     ClothingStyle?
@@ -74,6 +82,38 @@ model Outfit {
   updatedAt DateTime        @updatedAt
 
   @@map("outfits")
+  @@index([userId])
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  username     String         @unique
+  passwordHash String
+  firstName    String
+  lastName     String?
+  birthday     DateTime       @db.Date
+  phone        String
+  avatarUrl    String?        @db.Text
+  createdAt    DateTime       @default(now())
+  categories   Category[]
+  clothingItems ClothingItem[]
+  outfits      Outfit[]
+  sessions     Session[]
+
+  @@map("users")
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }
 
 model OutfitItem {

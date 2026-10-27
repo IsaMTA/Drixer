@@ -12,15 +12,16 @@ export class CategoryError extends Error {
 }
 
 export class CategoryService {
-  static async findAll() {
+  static async findAll(userId: string) {
     return prisma.category.findMany({
+      where: { userId },
       orderBy: { name: "asc" },
     });
   }
 
-  static async findById(id: string) {
+  static async findById(id: string, userId: string) {
     const category = await prisma.category.findUnique({
-      where: { id },
+      where: { id, userId },
     });
 
     if (!category) {
@@ -30,9 +31,10 @@ export class CategoryService {
     return category;
   }
 
-  static async validateUniqueName(name: string, excludeId?: string) {
+  static async validateUniqueName(name: string, userId: string, excludeId?: string) {
     const existing = await prisma.category.findFirst({
       where: {
+        userId,
         name: {
           equals: name,
           mode: "insensitive",
@@ -46,35 +48,37 @@ export class CategoryService {
     }
   }
 
-  static async create(data: CategoryInput) {
-    await this.validateUniqueName(data.name);
+  static async create(data: CategoryInput, userId: string) {
+    await this.validateUniqueName(data.name, userId);
 
     return prisma.category.create({
       data: {
+        userId,
         name: data.name,
         type: data.type,
       },
     });
   }
 
-  static async update(id: string, data: CategoryInput) {
-    await this.findById(id);
-    await this.validateUniqueName(data.name, id);
+  static async update(id: string, data: CategoryInput, userId: string) {
+    await this.findById(id, userId);
+    await this.validateUniqueName(data.name, userId, id);
 
     return prisma.category.update({
-      where: { id },
+      where: { id, userId },
       data: {
+        userId,
         name: data.name,
         type: data.type,
       },
     });
   }
 
-  static async delete(id: string) {
-    await this.findById(id);
+  static async delete(id: string, userId: string) {
+    await this.findById(id, userId);
 
     await prisma.category.delete({
-      where: { id },
+      where: { id, userId },
     });
   }
 }

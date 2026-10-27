@@ -1,3 +1,4 @@
+import { accountCollection } from '../../auth/services/session-context';
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -17,7 +18,7 @@ export function outfitErrorMessage(error: unknown): string {
 @Injectable({ providedIn: 'root' })
 export class Outfits {
   private readonly http = inject(HttpClient);
-  private readonly state = signal<SavedOutfit[]>([]);
+  private readonly state = accountCollection<SavedOutfit>();
   readonly items = this.state.asReadonly();
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);

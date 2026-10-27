@@ -26,6 +26,7 @@ export type AggregateOutfit = {
 
 export type OutfitMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   season: $Enums.ClothingSeason | null
   style: $Enums.ClothingStyle | null
@@ -35,6 +36,7 @@ export type OutfitMinAggregateOutputType = {
 
 export type OutfitMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   season: $Enums.ClothingSeason | null
   style: $Enums.ClothingStyle | null
@@ -44,6 +46,7 @@ export type OutfitMaxAggregateOutputType = {
 
 export type OutfitCountAggregateOutputType = {
   id: number
+  userId: number
   name: number
   season: number
   style: number
@@ -55,6 +58,7 @@ export type OutfitCountAggregateOutputType = {
 
 export type OutfitMinAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   season?: true
   style?: true
@@ -64,6 +68,7 @@ export type OutfitMinAggregateInputType = {
 
 export type OutfitMaxAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   season?: true
   style?: true
@@ -73,6 +78,7 @@ export type OutfitMaxAggregateInputType = {
 
 export type OutfitCountAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   season?: true
   style?: true
@@ -155,6 +161,7 @@ export type OutfitGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type OutfitGroupByOutputType = {
   id: string
+  userId: string | null
   name: string
   season: $Enums.ClothingSeason | null
   style: $Enums.ClothingStyle | null
@@ -185,21 +192,25 @@ export type OutfitWhereInput = {
   OR?: Prisma.OutfitWhereInput[]
   NOT?: Prisma.OutfitWhereInput | Prisma.OutfitWhereInput[]
   id?: Prisma.StringFilter<"Outfit"> | string
+  userId?: Prisma.StringNullableFilter<"Outfit"> | string | null
   name?: Prisma.StringFilter<"Outfit"> | string
   season?: Prisma.EnumClothingSeasonNullableFilter<"Outfit"> | $Enums.ClothingSeason | null
   style?: Prisma.EnumClothingStyleNullableFilter<"Outfit"> | $Enums.ClothingStyle | null
   createdAt?: Prisma.DateTimeFilter<"Outfit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Outfit"> | Date | string
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.OutfitItemListRelationFilter
 }
 
 export type OutfitOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   season?: Prisma.SortOrderInput | Prisma.SortOrder
   style?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
   items?: Prisma.OutfitItemOrderByRelationAggregateInput
 }
 
@@ -208,16 +219,19 @@ export type OutfitWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.OutfitWhereInput | Prisma.OutfitWhereInput[]
   OR?: Prisma.OutfitWhereInput[]
   NOT?: Prisma.OutfitWhereInput | Prisma.OutfitWhereInput[]
+  userId?: Prisma.StringNullableFilter<"Outfit"> | string | null
   name?: Prisma.StringFilter<"Outfit"> | string
   season?: Prisma.EnumClothingSeasonNullableFilter<"Outfit"> | $Enums.ClothingSeason | null
   style?: Prisma.EnumClothingStyleNullableFilter<"Outfit"> | $Enums.ClothingStyle | null
   createdAt?: Prisma.DateTimeFilter<"Outfit"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Outfit"> | Date | string
+  user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.OutfitItemListRelationFilter
 }, "id">
 
 export type OutfitOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   season?: Prisma.SortOrderInput | Prisma.SortOrder
   style?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -233,6 +247,7 @@ export type OutfitScalarWhereWithAggregatesInput = {
   OR?: Prisma.OutfitScalarWhereWithAggregatesInput[]
   NOT?: Prisma.OutfitScalarWhereWithAggregatesInput | Prisma.OutfitScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Outfit"> | string
+  userId?: Prisma.StringNullableWithAggregatesFilter<"Outfit"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Outfit"> | string
   season?: Prisma.EnumClothingSeasonNullableWithAggregatesFilter<"Outfit"> | $Enums.ClothingSeason | null
   style?: Prisma.EnumClothingStyleNullableWithAggregatesFilter<"Outfit"> | $Enums.ClothingStyle | null
@@ -247,11 +262,13 @@ export type OutfitCreateInput = {
   style?: $Enums.ClothingStyle | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutOutfitsInput
   items?: Prisma.OutfitItemCreateNestedManyWithoutOutfitInput
 }
 
 export type OutfitUncheckedCreateInput = {
   id?: string
+  userId?: string | null
   name: string
   season?: $Enums.ClothingSeason | null
   style?: $Enums.ClothingStyle | null
@@ -267,11 +284,13 @@ export type OutfitUpdateInput = {
   style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutOutfitsNestedInput
   items?: Prisma.OutfitItemUpdateManyWithoutOutfitNestedInput
 }
 
 export type OutfitUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   season?: Prisma.NullableEnumClothingSeasonFieldUpdateOperationsInput | $Enums.ClothingSeason | null
   style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
@@ -282,6 +301,7 @@ export type OutfitUncheckedUpdateInput = {
 
 export type OutfitCreateManyInput = {
   id?: string
+  userId?: string | null
   name: string
   season?: $Enums.ClothingSeason | null
   style?: $Enums.ClothingStyle | null
@@ -300,6 +320,7 @@ export type OutfitUpdateManyMutationInput = {
 
 export type OutfitUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   season?: Prisma.NullableEnumClothingSeasonFieldUpdateOperationsInput | $Enums.ClothingSeason | null
   style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
@@ -309,6 +330,7 @@ export type OutfitUncheckedUpdateManyInput = {
 
 export type OutfitCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   season?: Prisma.SortOrder
   style?: Prisma.SortOrder
@@ -318,6 +340,7 @@ export type OutfitCountOrderByAggregateInput = {
 
 export type OutfitMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   season?: Prisma.SortOrder
   style?: Prisma.SortOrder
@@ -327,11 +350,22 @@ export type OutfitMaxOrderByAggregateInput = {
 
 export type OutfitMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   season?: Prisma.SortOrder
   style?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type OutfitListRelationFilter = {
+  every?: Prisma.OutfitWhereInput
+  some?: Prisma.OutfitWhereInput
+  none?: Prisma.OutfitWhereInput
+}
+
+export type OutfitOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type OutfitScalarRelationFilter = {
@@ -345,6 +379,48 @@ export type NullableEnumClothingSeasonFieldUpdateOperationsInput = {
 
 export type NullableEnumClothingStyleFieldUpdateOperationsInput = {
   set?: $Enums.ClothingStyle | null
+}
+
+export type OutfitCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.OutfitCreateWithoutUserInput, Prisma.OutfitUncheckedCreateWithoutUserInput> | Prisma.OutfitCreateWithoutUserInput[] | Prisma.OutfitUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.OutfitCreateOrConnectWithoutUserInput | Prisma.OutfitCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.OutfitCreateManyUserInputEnvelope
+  connect?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+}
+
+export type OutfitUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.OutfitCreateWithoutUserInput, Prisma.OutfitUncheckedCreateWithoutUserInput> | Prisma.OutfitCreateWithoutUserInput[] | Prisma.OutfitUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.OutfitCreateOrConnectWithoutUserInput | Prisma.OutfitCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.OutfitCreateManyUserInputEnvelope
+  connect?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+}
+
+export type OutfitUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.OutfitCreateWithoutUserInput, Prisma.OutfitUncheckedCreateWithoutUserInput> | Prisma.OutfitCreateWithoutUserInput[] | Prisma.OutfitUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.OutfitCreateOrConnectWithoutUserInput | Prisma.OutfitCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.OutfitUpsertWithWhereUniqueWithoutUserInput | Prisma.OutfitUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.OutfitCreateManyUserInputEnvelope
+  set?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  disconnect?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  delete?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  connect?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  update?: Prisma.OutfitUpdateWithWhereUniqueWithoutUserInput | Prisma.OutfitUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.OutfitUpdateManyWithWhereWithoutUserInput | Prisma.OutfitUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.OutfitScalarWhereInput | Prisma.OutfitScalarWhereInput[]
+}
+
+export type OutfitUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.OutfitCreateWithoutUserInput, Prisma.OutfitUncheckedCreateWithoutUserInput> | Prisma.OutfitCreateWithoutUserInput[] | Prisma.OutfitUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.OutfitCreateOrConnectWithoutUserInput | Prisma.OutfitCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.OutfitUpsertWithWhereUniqueWithoutUserInput | Prisma.OutfitUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.OutfitCreateManyUserInputEnvelope
+  set?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  disconnect?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  delete?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  connect?: Prisma.OutfitWhereUniqueInput | Prisma.OutfitWhereUniqueInput[]
+  update?: Prisma.OutfitUpdateWithWhereUniqueWithoutUserInput | Prisma.OutfitUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.OutfitUpdateManyWithWhereWithoutUserInput | Prisma.OutfitUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.OutfitScalarWhereInput | Prisma.OutfitScalarWhereInput[]
 }
 
 export type OutfitCreateNestedOneWithoutItemsInput = {
@@ -361,6 +437,65 @@ export type OutfitUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OutfitUpdateToOneWithWhereWithoutItemsInput, Prisma.OutfitUpdateWithoutItemsInput>, Prisma.OutfitUncheckedUpdateWithoutItemsInput>
 }
 
+export type OutfitCreateWithoutUserInput = {
+  id?: string
+  name: string
+  season?: $Enums.ClothingSeason | null
+  style?: $Enums.ClothingStyle | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.OutfitItemCreateNestedManyWithoutOutfitInput
+}
+
+export type OutfitUncheckedCreateWithoutUserInput = {
+  id?: string
+  name: string
+  season?: $Enums.ClothingSeason | null
+  style?: $Enums.ClothingStyle | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.OutfitItemUncheckedCreateNestedManyWithoutOutfitInput
+}
+
+export type OutfitCreateOrConnectWithoutUserInput = {
+  where: Prisma.OutfitWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutfitCreateWithoutUserInput, Prisma.OutfitUncheckedCreateWithoutUserInput>
+}
+
+export type OutfitCreateManyUserInputEnvelope = {
+  data: Prisma.OutfitCreateManyUserInput | Prisma.OutfitCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type OutfitUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.OutfitWhereUniqueInput
+  update: Prisma.XOR<Prisma.OutfitUpdateWithoutUserInput, Prisma.OutfitUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.OutfitCreateWithoutUserInput, Prisma.OutfitUncheckedCreateWithoutUserInput>
+}
+
+export type OutfitUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.OutfitWhereUniqueInput
+  data: Prisma.XOR<Prisma.OutfitUpdateWithoutUserInput, Prisma.OutfitUncheckedUpdateWithoutUserInput>
+}
+
+export type OutfitUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.OutfitScalarWhereInput
+  data: Prisma.XOR<Prisma.OutfitUpdateManyMutationInput, Prisma.OutfitUncheckedUpdateManyWithoutUserInput>
+}
+
+export type OutfitScalarWhereInput = {
+  AND?: Prisma.OutfitScalarWhereInput | Prisma.OutfitScalarWhereInput[]
+  OR?: Prisma.OutfitScalarWhereInput[]
+  NOT?: Prisma.OutfitScalarWhereInput | Prisma.OutfitScalarWhereInput[]
+  id?: Prisma.StringFilter<"Outfit"> | string
+  userId?: Prisma.StringNullableFilter<"Outfit"> | string | null
+  name?: Prisma.StringFilter<"Outfit"> | string
+  season?: Prisma.EnumClothingSeasonNullableFilter<"Outfit"> | $Enums.ClothingSeason | null
+  style?: Prisma.EnumClothingStyleNullableFilter<"Outfit"> | $Enums.ClothingStyle | null
+  createdAt?: Prisma.DateTimeFilter<"Outfit"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Outfit"> | Date | string
+}
+
 export type OutfitCreateWithoutItemsInput = {
   id?: string
   name: string
@@ -368,10 +503,12 @@ export type OutfitCreateWithoutItemsInput = {
   style?: $Enums.ClothingStyle | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutOutfitsInput
 }
 
 export type OutfitUncheckedCreateWithoutItemsInput = {
   id?: string
+  userId?: string | null
   name: string
   season?: $Enums.ClothingSeason | null
   style?: $Enums.ClothingStyle | null
@@ -402,9 +539,49 @@ export type OutfitUpdateWithoutItemsInput = {
   style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutOutfitsNestedInput
 }
 
 export type OutfitUncheckedUpdateWithoutItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  season?: Prisma.NullableEnumClothingSeasonFieldUpdateOperationsInput | $Enums.ClothingSeason | null
+  style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OutfitCreateManyUserInput = {
+  id?: string
+  name: string
+  season?: $Enums.ClothingSeason | null
+  style?: $Enums.ClothingStyle | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type OutfitUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  season?: Prisma.NullableEnumClothingSeasonFieldUpdateOperationsInput | $Enums.ClothingSeason | null
+  style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OutfitItemUpdateManyWithoutOutfitNestedInput
+}
+
+export type OutfitUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  season?: Prisma.NullableEnumClothingSeasonFieldUpdateOperationsInput | $Enums.ClothingSeason | null
+  style?: Prisma.NullableEnumClothingStyleFieldUpdateOperationsInput | $Enums.ClothingStyle | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.OutfitItemUncheckedUpdateManyWithoutOutfitNestedInput
+}
+
+export type OutfitUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   season?: Prisma.NullableEnumClothingSeasonFieldUpdateOperationsInput | $Enums.ClothingSeason | null
@@ -446,35 +623,42 @@ export type OutfitCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Ex
 
 export type OutfitSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   season?: boolean
   style?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.Outfit$userArgs<ExtArgs>
   items?: boolean | Prisma.Outfit$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.OutfitCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["outfit"]>
 
 export type OutfitSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   season?: boolean
   style?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.Outfit$userArgs<ExtArgs>
 }, ExtArgs["result"]["outfit"]>
 
 export type OutfitSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   season?: boolean
   style?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.Outfit$userArgs<ExtArgs>
 }, ExtArgs["result"]["outfit"]>
 
 export type OutfitSelectScalar = {
   id?: boolean
+  userId?: boolean
   name?: boolean
   season?: boolean
   style?: boolean
@@ -482,21 +666,28 @@ export type OutfitSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OutfitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "season" | "style" | "createdAt" | "updatedAt", ExtArgs["result"]["outfit"]>
+export type OutfitOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "season" | "style" | "createdAt" | "updatedAt", ExtArgs["result"]["outfit"]>
 export type OutfitInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.Outfit$userArgs<ExtArgs>
   items?: boolean | Prisma.Outfit$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.OutfitCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type OutfitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type OutfitIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type OutfitIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.Outfit$userArgs<ExtArgs>
+}
+export type OutfitIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.Outfit$userArgs<ExtArgs>
+}
 
 export type $OutfitPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Outfit"
   objects: {
+    user: Prisma.$UserPayload<ExtArgs> | null
     items: Prisma.$OutfitItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string | null
     name: string
     season: $Enums.ClothingSeason | null
     style: $Enums.ClothingStyle | null
@@ -896,6 +1087,7 @@ readonly fields: OutfitFieldRefs;
  */
 export interface Prisma__OutfitClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.Outfit$userArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outfit$userArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.Outfit$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outfit$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OutfitItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -927,6 +1119,7 @@ export interface Prisma__OutfitClient<T, Null = never, ExtArgs extends runtime.T
  */
 export interface OutfitFieldRefs {
   readonly id: Prisma.FieldRef<"Outfit", 'String'>
+  readonly userId: Prisma.FieldRef<"Outfit", 'String'>
   readonly name: Prisma.FieldRef<"Outfit", 'String'>
   readonly season: Prisma.FieldRef<"Outfit", 'ClothingSeason'>
   readonly style: Prisma.FieldRef<"Outfit", 'ClothingStyle'>
@@ -1186,6 +1379,10 @@ export type OutfitCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    */
   data: Prisma.OutfitCreateManyInput | Prisma.OutfitCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OutfitIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1256,6 +1453,10 @@ export type OutfitUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Outfits to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OutfitIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1322,6 +1523,25 @@ export type OutfitDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Outfits to delete.
    */
   limit?: number
+}
+
+/**
+ * Outfit.user
+ */
+export type Outfit$userArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

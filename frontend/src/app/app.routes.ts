@@ -1,16 +1,21 @@
+import { guestOnly, requireSession } from './features/auth/services/auth.guards';
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
     path: 'login',
+    canActivate: [guestOnly],
     loadComponent: () => import('./features/auth/pages/login/login').then((m) => m.Login),
   },
   {
     path: 'register',
+    canActivate: [guestOnly],
     loadComponent: () => import('./features/auth/pages/register/register').then((m) => m.Register),
   },
   {
     path: '',
+    canActivate: [requireSession],
+    canActivateChild: [requireSession],
     loadComponent: () => import('./layout/main-layout/main-layout').then((m) => m.MainLayout),
     children: [
       {
@@ -68,12 +73,12 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'dashboard',
+        redirectTo: 'wardrobe',
       },
     ],
   },
   {
     path: '**',
-    redirectTo: 'dashboard',
+    redirectTo: 'login',
   },
 ];

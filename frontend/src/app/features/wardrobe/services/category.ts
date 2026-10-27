@@ -1,3 +1,4 @@
+import { accountCollection } from '../../auth/services/session-context';
 
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -17,7 +18,7 @@ import { API_URL } from '../../../config/api.config';
 export class Category {
   private readonly http = inject(HttpClient);
 
-  private readonly categoriesState = signal<ClothingCategory[]>([]);
+  private readonly categoriesState = accountCollection<ClothingCategory>();
   readonly categories = this.categoriesState.asReadonly();
 
   private readonly loadingState = signal(false);

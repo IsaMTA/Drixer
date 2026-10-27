@@ -55,6 +55,16 @@ export type ClothingItem = Prisma.ClothingItemModel
  */
 export type Outfit = Prisma.OutfitModel
 /**
+ * Model User
+ * 
+ */
+export type User = Prisma.UserModel
+/**
+ * Model Session
+ * 
+ */
+export type Session = Prisma.SessionModel
+/**
  * Model OutfitItem
  * 
  */

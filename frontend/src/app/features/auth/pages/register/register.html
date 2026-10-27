@@ -1,1 +1,101 @@
-<p>register works!</p>
+<main class="auth-layout register-layout">
+  <aside class="brand-panel" aria-label="Drixer, tu guardarropa digital">
+    <a class="brand" routerLink="/login"><span class="brand-mark">D</span> drixer</a>
+    <div class="brand-story">
+      <span class="eyebrow">TU ESTILO MERECE SU PROPIO ESPACIO</span>
+      <h2>Lo que llevas.<br />Lo que <em>eres.</em></h2>
+      <p>Organiza tus prendas, descubre nuevas combinaciones y guarda esos looks que te hacen sentir tú.</p>
+      <div class="style-labels" aria-hidden="true"><span>Organiza</span><span>Combina</span><span>Redescubre</span></div>
+    </div>
+    <span class="brand-note">Un espacio personal para vestirte a tu manera.</span>
+  </aside>
+  <section class="form-panel">
+    <div class="form-content register-content">
+      <a class="mobile-brand brand" routerLink="/login"><span class="brand-mark">D</span> drixer</a>
+      <span class="eyebrow">BIENVENIDO A DRIXER</span>
+      <h1>Todo empieza<br /><em>contigo.</em></h1>
+      <p class="intro">Crea tu cuenta y dale un nuevo espacio a tu estilo.</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <fieldset [disabled]="saving()">
+          <div class="avatar-picker">
+            <div class="avatar-preview">
+              @if (avatar()) { <img [src]="avatar()" alt="Vista previa de tu foto de perfil" /> }
+              @else { <span aria-hidden="true">{{ form.controls.firstName.value.trim().charAt(0).toUpperCase() || 'D' }}</span> }
+            </div>
+            <div>
+              <label class="upload-label" for="profile-photo">{{ processingPhoto() ? 'Procesando foto...' : 'Agregar foto de perfil' }}</label>
+              <input class="file-input" id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" [disabled]="processingPhoto() || saving()" (change)="selectPhoto($event)" />
+              <p class="small-note">Opcional · JPG, PNG o WebP · Máximo 5 MB</p>
+              @if (avatar()) { <button class="text-button" type="button" (click)="avatar.set(null)">Quitar foto</button> }
+            </div>
+          </div>
+          @if (avatarError()) { <p class="error" role="alert">{{ avatarError() }}</p> }
+          <div class="field-grid">
+            <div class="field">
+              <label for="register-first-name">Nombre</label>
+              <input id="register-first-name" formControlName="firstName" autocomplete="given-name" maxlength="60" aria-describedby="first-name-help" [attr.aria-invalid]="form.controls.firstName.touched && form.controls.firstName.invalid" />
+              <span id="first-name-help" class="field-message error">@if (form.controls.firstName.touched && form.controls.firstName.invalid) { Ingresa tu nombre. }</span>
+            </div>
+            <div class="field">
+              <label for="register-last-name">Apellido <span class="optional">(opcional)</span></label>
+              <input id="register-last-name" formControlName="lastName" autocomplete="family-name" maxlength="80" />
+            </div>
+            <div class="field full-width">
+              <label for="register-email">Correo electrónico</label>
+              <input id="register-email" formControlName="email" type="email" autocomplete="email" maxlength="254" placeholder="tucorreo@ejemplo.com" aria-describedby="email-help" [attr.aria-invalid]="form.controls.email.dirty && form.controls.email.invalid" />
+              <div id="email-help" class="field-message" aria-live="polite">
+                @if (form.controls.email.pending) { <span>Comprobando correo...</span> }
+                @else if (form.controls.email.hasError('taken')) { <span class="error">Este correo ya está registrado.</span> }
+                @else if (form.controls.email.hasError('availabilityFailed')) {
+                  <span class="error">No pudimos comprobar el correo.</span> <button class="text-button" type="button" (click)="retryAvailability('email')">Reintentar</button>
+                }
+                @else if (form.controls.email.valid && form.controls.email.value) { <span class="success">Correo disponible.</span> }
+                @else if ((form.controls.email.touched || form.controls.email.dirty) && form.controls.email.invalid) { <span class="error">Ingresa un correo electrónico válido.</span> }
+              </div>
+            </div>
+            <div class="field full-width">
+              <label for="register-username">Nombre de usuario</label>
+              <input id="register-username" formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Tu nombre en Drixer" aria-describedby="username-help username-rule" [attr.aria-invalid]="form.controls.username.dirty && form.controls.username.invalid" />
+              <span id="username-rule" class="small-note">De 3 a 30 caracteres: letras sin acentos, números, punto, guion o guion bajo.</span>
+              <div id="username-help" class="field-message" aria-live="polite">
+                @if (form.controls.username.pending) { <span>Comprobando usuario...</span> }
+                @else if (form.controls.username.hasError('taken')) { <span class="error">Este usuario ya está en uso.</span> }
+                @else if (form.controls.username.hasError('availabilityFailed')) {
+                  <span class="error">No pudimos comprobar el usuario.</span> <button class="text-button" type="button" (click)="retryAvailability('username')">Reintentar</button>
+                }
+                @else if (form.controls.username.valid && form.controls.username.value) { <span class="success">Usuario disponible.</span> }
+                @else if ((form.controls.username.touched || form.controls.username.dirty) && form.controls.username.invalid) { <span class="error">Comienza con una letra o número y usa solo los caracteres indicados.</span> }
+              </div>
+            </div>
+            <div class="field">
+              <label for="register-birthday">Cumpleaños</label>
+              <input id="register-birthday" formControlName="birthday" type="date" min="1900-01-01" [max]="today" autocomplete="bday" aria-describedby="birthday-help" />
+              <span id="birthday-help" class="field-message error">@if (form.controls.birthday.touched && form.controls.birthday.invalid) { Ingresa una fecha válida, sin fechas futuras. }</span>
+            </div>
+            <div class="field">
+              <label for="register-phone">Teléfono</label>
+              <input id="register-phone" formControlName="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="Ej. +52 5512345678" aria-describedby="phone-help" />
+              <span id="phone-help" class="field-message error">@if (form.controls.phone.touched && form.controls.phone.invalid) { Ingresa un teléfono de 7 a 15 dígitos. }</span>
+            </div>
+            <div class="field full-width">
+              <label for="register-password">Contraseña</label>
+              <div class="password-field">
+                <input id="register-password" formControlName="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" maxlength="128" aria-describedby="password-help" />
+                <button type="button" (click)="showPassword.set(!showPassword())" [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">{{ showPassword() ? 'Ocultar' : 'Ver' }}</button>
+              </div>
+              <span id="password-help" class="field-message" [class.error]="form.controls.password.touched && form.controls.password.invalid">Usa entre 12 y 128 caracteres. Una frase larga también funciona.</span>
+            </div>
+            <div class="field full-width">
+              <label for="register-confirm-password">Confirma tu contraseña</label>
+              <input id="register-confirm-password" formControlName="confirmPassword" [type]="showPassword() ? 'text' : 'password'" autocomplete="new-password" maxlength="128" aria-describedby="confirm-password-help" />
+              <span id="confirm-password-help" class="field-message error">@if (form.controls.confirmPassword.touched && (form.hasError('passwordMismatch') || form.controls.confirmPassword.invalid)) { Las contraseñas deben coincidir. }</span>
+            </div>
+          </div>
+          @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <button class="primary-button" type="submit" [disabled]="saving() || form.pending || processingPhoto()">{{ saving() ? 'Creando tu espacio...' : form.pending ? 'Comprobando disponibilidad...' : 'Crear mi cuenta' }} <span aria-hidden="true">↗</span></button>
+        </fieldset>
+      </form>
+      <p class="switch-form">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    </div>
+  </section>
+</main>

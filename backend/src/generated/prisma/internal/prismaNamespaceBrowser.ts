@@ -54,6 +54,8 @@ export const ModelName = {
   Category: 'Category',
   ClothingItem: 'ClothingItem',
   Outfit: 'Outfit',
+  User: 'User',
+  Session: 'Session',
   OutfitItem: 'OutfitItem'
 } as const
 
@@ -76,6 +78,7 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  userId: 'userId',
   type: 'type',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -86,6 +89,7 @@ export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typ
 
 export const ClothingItemScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   categoryId: 'categoryId',
   color: 'color',
@@ -102,6 +106,7 @@ export type ClothingItemScalarFieldEnum = (typeof ClothingItemScalarFieldEnum)[k
 
 export const OutfitScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   season: 'season',
   style: 'style',
@@ -110,6 +115,32 @@ export const OutfitScalarFieldEnum = {
 } as const
 
 export type OutfitScalarFieldEnum = (typeof OutfitScalarFieldEnum)[keyof typeof OutfitScalarFieldEnum]
+
+
+export const UserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  username: 'username',
+  passwordHash: 'passwordHash',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  birthday: 'birthday',
+  phone: 'phone',
+  avatarUrl: 'avatarUrl',
+  createdAt: 'createdAt'
+} as const
+
+export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const SessionScalarFieldEnum = {
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
 export const OutfitItemScalarFieldEnum = {

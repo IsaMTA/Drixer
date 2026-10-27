@@ -11,5 +11,7 @@
 export type * from './models/Category.js'
 export type * from './models/ClothingItem.js'
 export type * from './models/Outfit.js'
+export type * from './models/User.js'
+export type * from './models/Session.js'
 export type * from './models/OutfitItem.js'
 export type * from './commonInputTypes.js'

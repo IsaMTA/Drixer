@@ -1,1 +1,89 @@
-<p>profile works!</p>
+<section class="profile-page">
+  <span class="eyebrow">DRIXER · TU ESPACIO</span>
+  <h1>Tu perfil</h1>
+  <p class="intro">Actualiza tus datos y personaliza cómo te ves en Drixer.</p>
+  @if (user(); as profile) {
+    <div class="profile-card">
+      <div class="profile-heading">
+        @if (avatar()) { <img [src]="avatar()" alt="Vista previa de tu foto de perfil" /> }
+        @else { <span class="profile-initial" aria-hidden="true">{{ profile.firstName.charAt(0) }}</span> }
+        <div><h2>{{ profile.firstName }} {{ profile.lastName }}</h2><p>&#64;{{ profile.username }}</p></div>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <fieldset [disabled]="saving() || loggingOut() || changingPassword()">
+          <div class="photo-actions">
+            <label class="photo-label" for="edit-profile-photo">{{ processingPhoto() ? 'Procesando foto...' : 'Cambiar foto de perfil' }}</label>
+            <input class="file-input" id="edit-profile-photo" type="file" accept="image/jpeg,image/png,image/webp" [disabled]="saving() || loggingOut() || changingPassword() || processingPhoto()" (change)="selectPhoto($event)" />
+            @if (avatar()) { <button class="text-button" type="button" [disabled]="processingPhoto()" (click)="avatar.set(null)">Quitar foto</button> }
+            <span class="hint">Opcional · JPG, PNG o WebP · Máximo 5 MB</span>
+          </div>
+          @if (avatarError()) { <p class="error" role="alert">{{ avatarError() }}</p> }
+          <div class="field-grid">
+            <div class="field">
+              <label for="profile-first-name">Nombre</label>
+              <input id="profile-first-name" formControlName="firstName" autocomplete="given-name" maxlength="60" aria-describedby="profile-first-name-help" />
+              <span id="profile-first-name-help" class="message error">@if (form.controls.firstName.touched && form.controls.firstName.invalid) { Ingresa tu nombre. }</span>
+            </div>
+            <div class="field">
+              <label for="profile-last-name">Apellido <span class="hint">(opcional)</span></label>
+              <input id="profile-last-name" formControlName="lastName" autocomplete="family-name" maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="profile-email">Correo electrónico</label>
+              <input id="profile-email" formControlName="email" type="email" autocomplete="email" maxlength="254" aria-describedby="profile-email-help" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" />
+              <div id="profile-email-help" class="message" aria-live="polite">
+                @if (identifierChanged('email')) {
+                  @if (form.controls.email.pending) { <span>Comprobando correo...</span> }
+                  @else if (form.controls.email.hasError('taken')) { <span class="error">Este correo ya está registrado.</span> }
+                  @else if (form.controls.email.hasError('availabilityFailed')) {
+                    <span class="error">No pudimos comprobar el correo.</span> <button class="text-button" type="button" (click)="retryAvailability('email')">Reintentar</button>
+                  }
+                  @else if (form.controls.email.valid) { <span class="success">Puedes usar este correo.</span> }
+                  @else if (form.controls.email.touched || form.controls.email.dirty) { <span class="error">Ingresa un correo electrónico válido.</span> }
+                }
+              </div>
+            </div>
+            <div class="field">
+              <label for="profile-username">Nombre de usuario</label>
+              <input id="profile-username" formControlName="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" aria-describedby="profile-username-help profile-username-rule" [attr.aria-invalid]="form.controls.username.touched && form.controls.username.invalid" />
+              <span id="profile-username-rule" class="hint">3 a 30 caracteres: letras sin acentos, números, punto, guion o guion bajo.</span>
+              <div id="profile-username-help" class="message" aria-live="polite">
+                @if (identifierChanged('username')) {
+                  @if (form.controls.username.pending) { <span>Comprobando usuario...</span> }
+                  @else if (form.controls.username.hasError('taken')) { <span class="error">Este usuario ya está en uso.</span> }
+                  @else if (form.controls.username.hasError('availabilityFailed')) {
+                    <span class="error">No pudimos comprobar el usuario.</span> <button class="text-button" type="button" (click)="retryAvailability('username')">Reintentar</button>
+                  }
+                  @else if (form.controls.username.valid) { <span class="success">Puedes usar este usuario.</span> }
+                  @else if (form.controls.username.touched || form.controls.username.dirty) { <span class="error">Comienza con una letra o número y usa solo los caracteres indicados.</span> }
+                }
+              </div>
+            </div>
+            <div class="field">
+              <label for="profile-birthday">Cumpleaños</label>
+              <input id="profile-birthday" formControlName="birthday" type="date" min="1900-01-01" [max]="today" autocomplete="bday" aria-describedby="profile-birthday-help" />
+              <span id="profile-birthday-help" class="message error">@if (form.controls.birthday.touched && form.controls.birthday.invalid) { Ingresa una fecha válida, sin fechas futuras. }</span>
+            </div>
+            <div class="field">
+              <label for="profile-phone">Teléfono</label>
+              <input id="profile-phone" formControlName="phone" type="tel" autocomplete="tel" maxlength="25" aria-describedby="profile-phone-help" />
+              <span id="profile-phone-help" class="message error">@if (form.controls.phone.touched && form.controls.phone.invalid) { Ingresa un teléfono de 7 a 15 dígitos. }</span>
+            </div>
+          </div>
+          @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }
+          <div class="actions">
+            <button class="primary-button" type="submit" [disabled]="saving() || loggingOut() || changingPassword() || processingPhoto() || form.pending || form.invalid || (!form.dirty && !photoChanged())">{{ saving() ? 'Guardando...' : 'Guardar cambios' }}</button>
+            <button class="secondary-button" type="button" (click)="reset()" [disabled]="saving() || loggingOut() || changingPassword() || processingPhoto() || (!form.dirty && !photoChanged())">Descartar cambios</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+    <app-change-password [disabled]="saving() || loggingOut() || processingPhoto()" (busyChange)="changingPassword.set($event)" />
+    <section class="session-card" aria-labelledby="session-heading">
+      <div><h2 id="session-heading">Tu sesión</h2><p>Conectado como &#64;{{ profile.username }}</p></div>
+      <button class="secondary-button" type="button" [disabled]="loggingOut() || saving() || processingPhoto() || changingPassword()" (click)="logout()">{{ loggingOut() ? 'Cerrando sesión...' : 'Cerrar sesión' }}</button>
+      @if (logoutError()) { <p class="error" role="alert">{{ logoutError() }}</p> }
+    </section>
+    <a class="back-link" routerLink="/wardrobe">Volver a mi guardarropa ↗</a>
+  }
+</section>

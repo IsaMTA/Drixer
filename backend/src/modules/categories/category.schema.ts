@@ -18,7 +18,7 @@ export const categorySchema = z.object({
     .max(60, "El nombre no puede superar 60 caracteres"),
 
   type: clothingTypeSchema,
-});
+}).strict();
 
 export const categoryIdSchema = z.uuid();
 

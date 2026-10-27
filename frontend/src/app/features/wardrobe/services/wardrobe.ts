@@ -1,3 +1,4 @@
+import { accountCollection } from '../../auth/services/session-context';
 
 import {
   Injectable,
@@ -23,7 +24,7 @@ import { API_URL } from '../../../config/api.config';
 export class Wardrobe {
   private readonly http = inject(HttpClient);
 
-  private readonly itemsState = signal<ClothingItem[]>([]);
+  private readonly itemsState = accountCollection<ClothingItem>();
   readonly items = this.itemsState.asReadonly();
 
   private readonly loadingState = signal(false);
