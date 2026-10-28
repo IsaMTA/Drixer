@@ -43,6 +43,16 @@ describe('Wardrobe', () => {
     await pending;
   }
 
+  it('requests one page with filters and leaves the full wardrobe cache unchanged', async () => {
+    const pending = service.findPage({colors:['Azul','Negro'],status:'CLEAN'},2,12);
+    const request = http.expectOne(r => r.url === `${API_URL}/clothing-items`);
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('12');
+    expect(request.request.params.getAll('colors')).toEqual(['Azul','Negro']);
+    request.flush({items:[item],total:13,page:2,pageSize:12,totalPages:2});
+    expect((await pending).total).toBe(13); expect(service.items()).toEqual([]);
+  });
+
   it('adds the server garment only after POST succeeds', async () => {
     const pending = service.addItem(input);
     const request = http.expectOne(`${API_URL}/clothing-items`);

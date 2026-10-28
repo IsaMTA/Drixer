@@ -1,0 +1,16 @@
+<div class="pagination">
+  <label class="page-size">{{ pageSizeLabel() }}
+    <select [value]="pageSize()" [disabled]="disabled()" (change)="selectSize($event)">
+      @for (size of pageSizes; track size) { <option [value]="size">{{ size }}</option> }
+    </select>
+  </label>
+  <span class="range">Mostrando {{ first() }}–{{ last() }} de {{ total() }}</span>
+  <nav [attr.aria-label]="navigationLabel()">
+    <button type="button" class="arrow" aria-label="Página anterior" [disabled]="disabled() || page() <= 1" (click)="goTo(page() - 1)">‹</button>
+    @for (number of visiblePages(); track number) {
+      <button type="button" [attr.aria-label]="'Página ' + number" [attr.aria-current]="number === page() ? 'page' : null"
+        [disabled]="disabled()" (click)="goTo(number)">{{ number }}</button>
+    }
+    <button type="button" class="arrow" aria-label="Página siguiente" [disabled]="disabled() || page() >= pages()" (click)="goTo(page() + 1)">›</button>
+  </nav>
+</div>

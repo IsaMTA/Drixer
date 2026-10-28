@@ -1,0 +1,15 @@
+:host { display: block; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; font-size: 12px; color: #68635b; }
+.page-size { display: inline-flex; align-items: center; gap: 8px; }
+select { padding: 8px; border: 1px solid #ddd8ce; border-radius: 8px; background: #fff; color: #252525; font: inherit; min-height: 40px; }
+.range { white-space: nowrap; }
+nav { display: flex; gap: 4px; align-items: center; }
+button { display: inline-flex; align-items: center; justify-content: center; width: 34px; min-height: 40px; border: 1px solid #ddd8ce; border-radius: 8px; background: #fff; color: #252525; font: inherit; cursor: pointer; }
+button[aria-current="page"] { background: #252525; color: white; border-color: #252525; }
+.arrow { font-size: 24px; }
+button:disabled, select:disabled { opacity: .45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid #665c4a; outline-offset: 2px; }
+@media (max-width: 767px) {
+  .pagination { justify-content: center; }
+  .page-size, .range { display: none; }
+}

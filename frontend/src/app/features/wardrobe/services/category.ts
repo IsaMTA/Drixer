@@ -1,11 +1,12 @@
 import { accountCollection } from '../../auth/services/session-context';
 
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 import {
   ClothingCategory,
+  CategoryPage,
   ClothingType,
 } from '../models/clothing-category.model';
 
@@ -26,6 +27,11 @@ export class Category {
 
   private readonly errorState = signal<string | null>(null);
   readonly error = this.errorState.asReadonly();
+
+  async findPage(page: number, pageSize: number): Promise<CategoryPage> {
+    const params = new HttpParams().set('page',page).set('pageSize',pageSize);
+    return firstValueFrom(this.http.get<CategoryPage>(`${API_URL}/categories`, {params}));
+  }
 
   async loadFromApi(): Promise<void> {
     this.loadingState.set(true);
@@ -123,12 +129,7 @@ export class Category {
   }
 
   async deleteCategory(id: string): Promise<void> {
-    const category = this.getById(id);
-
-    if (!category) {
-      throw new Error('La categoría no existe.');
-    }
-
+    // The management page can delete a server-owned category without a full local cache.
     await firstValueFrom(
       this.http.delete<void>(`${API_URL}/categories/${id}`)
     );

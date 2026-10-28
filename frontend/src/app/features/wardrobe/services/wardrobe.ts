@@ -12,8 +12,10 @@ import { firstValueFrom } from 'rxjs';
 
 import {
   ClothingItem,
+  ClothingPage,
   ClothingFilters,
   ClothingItemInput,
+  ClothingItemCreateInput,
   ClothingStatus,
 } from '../models/clothing-item.model';
 
@@ -52,6 +54,16 @@ export class Wardrobe {
       } else if (value) params = params.set(key, value);
     }
     return firstValueFrom(this.http.get<ClothingItem[]>(`${API_URL}/clothing-items`, { params }));
+  }
+
+  async findPage(filters: ClothingFilters, page: number, pageSize: number): Promise<ClothingPage> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    for (const [key, value] of Object.entries(filters)) {
+      if (Array.isArray(value)) {
+        for (const entry of value) params = params.append(key, entry);
+      } else if (value) params = params.set(key, value);
+    }
+    return firstValueFrom(this.http.get<ClothingPage>(`${API_URL}/clothing-items`, {params}));
   }
 
   async loadFromApi(): Promise<void> {
@@ -96,7 +108,7 @@ export class Wardrobe {
     return item;
   }
 
-  async addItem(input: ClothingItemInput): Promise<ClothingItem> {
+  async addItem(input: ClothingItemCreateInput): Promise<ClothingItem> {
     const item = await firstValueFrom(
       this.http.post<ClothingItem>(`${API_URL}/clothing-items`, input)
     );

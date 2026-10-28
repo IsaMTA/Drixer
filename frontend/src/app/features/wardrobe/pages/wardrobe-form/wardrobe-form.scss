@@ -31,6 +31,12 @@
   gap: 28px;
 }
 
+.clothing-form.photo-first {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 640px;
+  margin-inline: auto;
+}
+
 .image-upload {
   display: flex;
   flex-direction: column;
@@ -64,7 +70,6 @@
     object-fit: contain;
   }
 }
-
 
 .image-section {
   display: flex;
@@ -158,5 +163,84 @@ mat-chip-option {
   .clothing-form {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: start;
+  }
+}
+
+.garment-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.analysis-card {
+  background: #f3f0e9;
+  border: 1px solid #dfd8ca;
+  border-radius: 18px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+  h2 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-weight: 400;
+    font-size: 25px;
+    margin: 8px 0 12px;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0;
+  }
+  button {
+    margin-top: 8px;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+.analysis-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  mat-spinner { flex-shrink: 0; }
+}
+
+.analysis-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: #665c4a;
+}
+.analysis-doubt {
+  color: #795728;
+}
+.photo-hint {
+  color: #68635b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+.new-category {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #faf8f3;
+  border-radius: 12px;
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+.review-confirmation {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.5;
+  input {
+    margin-top: 4px;
+    flex-shrink: 0;
   }
 }

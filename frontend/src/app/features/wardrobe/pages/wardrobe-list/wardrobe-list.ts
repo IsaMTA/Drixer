@@ -1,3 +1,4 @@
+import { WardrobePagination } from '../../components/wardrobe-pagination/wardrobe-pagination';
 import { Overlay } from '@angular/cdk/overlay';
 import { Dialog, DialogRef, DialogModule } from '@angular/cdk/dialog';
 import { TemplateRef } from '@angular/core';
@@ -21,7 +22,7 @@ import { DeleteClothingDialog } from '../../components/delete-clothing-dialog/de
 @Component({
   selector: 'app-wardrobe-list',
   standalone: true,
-  imports: [ClothingCard, RouterLink, DialogModule],
+  imports: [ClothingCard, RouterLink, DialogModule, WardrobePagination],
   templateUrl: './wardrobe-list.html',
   styleUrl: './wardrobe-list.scss',
 })
@@ -35,6 +36,10 @@ export class WardrobeList implements OnInit, OnDestroy {
   private readonly overlay = inject(Overlay);
   private panelRef?: DialogRef;
   private requestId = 0;
+  readonly page = signal(1);
+  readonly pageSize = signal(12);
+  readonly total = signal(0);
+  readonly totalPages = signal(1);
   readonly items = signal<ClothingItem[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -80,13 +85,24 @@ export class WardrobeList implements OnInit, OnDestroy {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const items = await this.wardrobe.findFiltered(this.filters());
-      if (id === this.requestId) this.items.set(items);
+      const result = await this.wardrobe.findPage(this.filters(), this.page(), this.pageSize());
+      if (id === this.requestId) {
+        this.items.set(result.items); this.total.set(result.total);
+        this.page.set(result.page); this.totalPages.set(result.totalPages);
+      }
     } catch {
       if (id === this.requestId) this.error.set('No fue posible cargar las prendas.');
     } finally {
       if (id === this.requestId) this.loading.set(false);
     }
+  }
+  changePage(page: number): void {
+    if (this.loading() || page < 1 || page > this.totalPages() || page === this.page()) return;
+    this.page.set(page); void this.refresh();
+  }
+  changePageSize(pageSize: number): void {
+    if (this.loading() || ![12, 24, 48].includes(pageSize) || pageSize === this.pageSize()) return;
+    this.pageSize.set(pageSize); this.page.set(1); void this.refresh();
   }
   openFilters(template: TemplateRef<unknown>): void {
     this.panelRef = this.filterDialog.open(template, {
@@ -110,12 +126,13 @@ export class WardrobeList implements OnInit, OnDestroy {
         return {...f, [key]: values.includes(value) ? values.filter(v => v !== value) : [...values, value]};
       });
     }
+    this.page.set(1);
     void this.refresh();
   }
   removeFilter(key: keyof ClothingFilters, value: string): void {
     this.toggle(key, key === 'status' ? '' : value);
   }
-  clearFilters(): void { this.filters.set({}); void this.refresh(); }
+  clearFilters(): void { this.filters.set({}); this.page.set(1); void this.refresh(); }
 
   async changeStatus(event: { item: ClothingItem; status: ClothingStatus }): Promise<void> {
     if (this.pending().has(event.item.id)) return;

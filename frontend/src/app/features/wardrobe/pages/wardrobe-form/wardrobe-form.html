@@ -25,8 +25,11 @@
     <p role="alert">{{ loadError() }}</p>
     <button type="button" (click)="ngOnInit()">Reintentar</button>
   }
-  <form [formGroup]="form" (ngSubmit)="save()" class="clothing-form">
+  <form [formGroup]="form" (ngSubmit)="save()" class="clothing-form" [class.photo-first]="!showDetails()">
     <div class="image-section">
+      @if (!isEditing()) {
+        <p class="photo-hint">Sube una foto de una sola prenda. Gemini la analizará para sugerir sus datos; tú decides qué guardar.</p>
+      }
       <label for="clothing-image" class="image-upload">
         @if (imagePreview()) {
           <img [src]="imagePreview()" alt="Vista previa de la prenda" />
@@ -42,6 +45,7 @@
         type="file"
         accept="image/jpeg,image/png,image/webp"
         (change)="onImageSelected($event)"
+        [disabled]="saving() || loading()"
         hidden
       />
 
@@ -50,7 +54,41 @@
       }
     </div>
 
+    @if (processingImage() || analyzing() || showDetails()) {
     <div class="fields-section">
+      @if (processingImage()) { <p role="status">Preparando fotografía…</p> }
+      @if (!isEditing()) {
+        <aside class="analysis-card" aria-label="Interpretación de la fotografía" aria-live="polite">
+          <span class="analysis-eyebrow">ASISTENTE VISUAL</span>
+          @if (analyzing()) {
+            <h2 class="analysis-loading">
+              <mat-spinner [diameter]="24" [strokeWidth]="3" aria-label="Análisis de la prenda en curso"></mat-spinner>
+              <span>Analizando tu prenda…</span>
+            </h2>
+            <p>Buscando su tipo, categoría, color y estilos posibles.</p>
+            <button mat-button type="button" (click)="useManualEntry()">Continuar manualmente</button>
+          } @else if (interpretation(); as result) {
+            <h2>{{ result.recognizable ? 'Esto es lo que veo' : 'Necesito otra mirada' }}</h2>
+            <p>{{ result.explanation }}</p>
+            @if (result.recognizable) {
+              <p><strong>Tipo:</strong> {{ typeLabel(result.type) }}</p>
+              <p>Los datos sugeridos están en el formulario. Puedes corregirlos antes de guardar.</p>
+            }
+            @for (doubt of result.uncertainties; track $index) { <p class="analysis-doubt">{{ doubt }}</p> }
+            <button mat-button type="button" (click)="useManualEntry()">Completar manualmente</button>
+          } @else {
+            <h2>Tu foto, el punto de partida</h2><p>Te sugeriremos los datos sin guardar nada hasta que confirmes.</p>
+          }
+          @if (analysisError()) { <p class="error" role="alert">{{ analysisError() }}</p> }
+          @if (imagePreview() && !analyzing()) {
+            <button mat-stroked-button type="button" (click)="analyzePhoto()" [disabled]="saving() || loading() || processingImage()">
+              {{ interpretation() || analysisError() ? 'Volver a analizar' : 'Analizar fotografía' }}
+            </button>
+          }
+        </aside>
+      }
+      @if (showDetails()) {
+      <fieldset class="garment-fields" [disabled]="analyzing() || processingImage() || saving() || loading()" [attr.inert]="analyzing() || processingImage() || saving() || loading() ? '' : null">
       <mat-form-field appearance="outline">
         <mat-label>Nombre de la prenda</mat-label>
         <input matInput formControlName="name" placeholder="Ej. Camisa Oxford azul" />
@@ -72,6 +110,7 @@
                 {{ category.name }}
               </mat-option>
             }
+            @if (!isEditing()) { <mat-option value="__new__">Crear una categoría nueva…</mat-option> }
           </mat-select>
           <mat-error>Selecciona una categoría.</mat-error>
         </mat-form-field>
@@ -89,6 +128,20 @@
         </mat-form-field>
       </div>
 
+      @if (form.controls.categoryId.value === '__new__') {
+        <div class="new-category" [formGroup]="newCategoryForm">
+          <p>Esta categoría se creará junto con la prenda al guardar.</p>
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre de la nueva categoría</mat-label><input matInput formControlName="name" maxlength="60" />
+            <mat-error>Escribe un nombre de hasta 60 caracteres.</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo de prenda</mat-label><mat-select formControlName="type">
+              @for (type of types; track type.value) { <mat-option [value]="type.value">{{ type.label }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      }
       <div class="selection-group">
         <label class="selection-label">Temporadas</label>
 
@@ -136,6 +189,12 @@
         </mat-select>
       </mat-form-field>
 
+      </fieldset>
+      @if (interpretation()?.recognizable) {
+        <label class="review-confirmation"><input type="checkbox" [checked]="reviewed()" (change)="reviewed.set($any($event.target).checked)" [disabled]="analyzing() || saving()" />
+          Revisé los datos de esta prenda y confirmo que son correctos.
+        </label>
+      }
       @if (saveError()) {
         <p class="error">{{ saveError() }}</p>
       }
@@ -143,10 +202,12 @@
       <div class="form-actions">
         <a mat-button routerLink="/wardrobe"> Cancelar </a>
 
-        <button mat-flat-button type="submit" [disabled]="saving() || loading() || !!loadError()">
+        <button mat-flat-button type="submit" [disabled]="saving() || loading() || !!loadError() || analyzing() || processingImage() || (!!interpretation()?.recognizable && !reviewed())">
           {{ saving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Guardar prenda' }}
         </button>
       </div>
+      }
     </div>
+    }
   </form>
 </section>

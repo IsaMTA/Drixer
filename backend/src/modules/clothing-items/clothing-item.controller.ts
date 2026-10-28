@@ -4,7 +4,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { ClothingItemService } from './clothing-item.service.js';
 
 import {
-  clothingFiltersSchema,
+  clothingListQuerySchema,
   createClothingItemSchema,
   updateClothingItemSchema,
   clothingItemIdSchema,
@@ -17,7 +17,10 @@ export class ClothingItemController {
     next: NextFunction
   ): Promise<void> {
     try {
-      const items = await ClothingItemService.findAll(res.locals.userId, clothingFiltersSchema.parse(req.query));
+      const {page, pageSize, ...filters} = clothingListQuerySchema.parse(req.query);
+      const items = page !== undefined || pageSize !== undefined
+        ? await ClothingItemService.findPage(res.locals.userId, filters, page ?? 1, pageSize ?? 12)
+        : await ClothingItemService.findAll(res.locals.userId, filters);
 
       res.status(200).json(items);
     } catch (error) {

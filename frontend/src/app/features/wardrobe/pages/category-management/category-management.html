@@ -1,18 +1,10 @@
 <section class="categories-page">
   <header class="page-header">
-    <div>
-      <a routerLink="/wardrobe" class="back-link">
-        <mat-icon>arrow_back</mat-icon>
-        Volver al guardarropa
-      </a>
-
-      <h1>Mis categorías</h1>
-      <p>Organiza y administra las categorías de tus prendas.</p>
-    </div>
-
-    <button mat-flat-button type="button" (click)="openCreateDialog()">
-      <mat-icon>add</mat-icon>
-      Nueva categoría
+    <a routerLink="/wardrobe" class="back-link"><mat-icon>arrow_back</mat-icon>Volver al guardarropa</a>
+    <h1>Mis categorías</h1>
+    <p>Organiza y administra las categorías de tus prendas.</p>
+    <button class="create-category" type="button" aria-label="Nueva categoría" title="Nueva categoría" [disabled]="loading()" (click)="openCreateDialog()">
+      <mat-icon aria-hidden="true">add</mat-icon><span class="action-label">Nueva categoría</span>
     </button>
   </header>
 
@@ -70,4 +62,10 @@
       }
     </div>
   }
+  <footer class="results-toolbar">
+    <p class="results-count" aria-live="polite">{{ total() }} {{ total() === 1 ? 'categoría encontrada' : 'categorías encontradas' }}</p>
+    <app-wardrobe-pagination [page]="page()" [pageSize]="pageSize()" [total]="total()"
+      pageSizeLabel="Categorías por página" navigationLabel="Páginas de categorías"
+      [disabled]="loading() || !!error()" (pageChange)="changePage($event)" (sizeChange)="changePageSize($event)" />
+  </footer>
 </section>

@@ -1,5 +1,6 @@
 
 import { z } from 'zod';
+import { categorySchema } from '../categories/category.schema.js';
 
 const clothingStatusSchema = z.enum([
   'CLEAN',
@@ -41,9 +42,14 @@ const clothingItemBaseSchema = z.object({
 // POST: permite omitir algunos campos y aplicar defaults.
 export const createClothingItemSchema =
   clothingItemBaseSchema.extend({
+    categoryId: z.uuid().optional(),
+    newCategory: categorySchema.optional(),
     status: clothingStatusSchema.default('CLEAN'),
     seasons: z.array(clothingSeasonSchema).default([]),
     styles: z.array(clothingStyleSchema).default([]),
+  }).refine(data => Boolean(data.categoryId) !== Boolean(data.newCategory), {
+    message: 'Selecciona una categoría existente o confirma una nueva, no ambas.',
+    path: ['categoryId'],
   });
 
 // PATCH: únicamente valida los campos enviados.
@@ -82,3 +88,9 @@ export const clothingFiltersSchema = z.object({
   styles: multiple(clothingStyleSchema),
 }).strict();
 export type ClothingFilters = z.infer<typeof clothingFiltersSchema>;
+
+// Pagination is opt-in so existing consumers (outfit generator/category management) retain the full collection.
+export const clothingListQuerySchema = clothingFiltersSchema.extend({
+  page: z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(z.number().int().max(1_000_000)).optional(),
+  pageSize: z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(z.number().int().max(48)).optional(),
+});

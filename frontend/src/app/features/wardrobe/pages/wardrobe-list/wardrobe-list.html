@@ -1,33 +1,35 @@
 <section class="wardrobe-page">
   <header class="page-header">
-    <div>
-      <span class="eyebrow">MYWARDROBE</span>
-      <h1>Mi guardarropa</h1>
-      <p>Organiza tus prendas y crea nuevas combinaciones.</p>
-    </div>
-
-    <div class="actions">
-      <a routerLink="/wardrobe/new" class="add-button"> + Agregar prenda </a>
-      <a routerLink="/wardrobe/categories" class="manage-categories"> Administrar categorías </a>
+    <span class="eyebrow">MYWARDROBE</span>
+    <h1>Mi guardarropa</h1>
+    <p>Organiza tus prendas y crea nuevas combinaciones.</p>
+    <div class="actions" role="group" aria-label="Acciones del guardarropa">
+      <a routerLink="/wardrobe/new" class="header-action add-button" aria-label="Agregar prenda" title="Agregar prenda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span class="action-label">Agregar prenda</span>
+      </a>
+      <a routerLink="/wardrobe/categories" class="header-action manage-categories" aria-label="Administrar categorías" title="Administrar categorías">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 3-.6 2.3-1.8 1L4.8 6 2.5 10l1.7 1.6v.8L2.5 14l2.3 4 2.3-.3 1.8 1 .6 2.3h5l.6-2.3 1.8-1 2.3.3 2.3-4-1.7-1.6v-.8l1.7-1.6-2.3-4-2.3.3-1.8-1L14.5 3Z"/><circle cx="12" cy="12" r="3" /></svg>
+        <span class="action-label">Administrar categorías</span>
+      </a>
+      <button type="button" class="header-action filter-trigger" aria-label="Filtros" title="Filtros" aria-haspopup="dialog" (click)="openFilters(filterPanel)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+        <span class="action-label">Filtros</span>
+        @if (pills().length) { <span class="filter-badge" aria-hidden="true">{{ pills().length }}</span> }
+      </button>
     </div>
   </header>
 
-  <div class="filters">
+  @if (pills().length) {
     <div class="applied-filters" aria-label="Filtros aplicados">
       @for (pill of pills(); track pill.key + pill.value) {
         <span class="filter-pill">{{ pill.label }}
           <button type="button" [attr.aria-label]="'Quitar ' + pill.label" (click)="removeFilter(pill.key, pill.value)">×</button>
         </span>
       }
-      @if (pills().length) {
-        <button class="clear-filters" type="button" (click)="clearFilters()">Limpiar filtros</button>
-      }
+      <button class="clear-filters" type="button" (click)="clearFilters()">Limpiar filtros</button>
     </div>
-    <button type="button" class="filter-trigger" aria-haspopup="dialog" (click)="openFilters(filterPanel)">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="white"/><circle cx="15" cy="17" r="3" fill="white"/></svg>
-      Filtros @if (pills().length) { <span class="filter-badge">{{ pills().length }}</span> }
-    </button>
-  </div>
+  }
 
   <ng-template #filterPanel>
     <section class="filter-panel">
@@ -68,7 +70,7 @@
       <footer class="panel-footer">
         <button type="button" class="clear-filters" [disabled]="!pills().length" (click)="clearFilters()">Limpiar filtros</button>
         <button type="button" class="view-results" (click)="closeFilters()">Ver prendas</button>
-        <p aria-live="polite">@if (loading()) { Actualizando prendas… } @else if (error()) { {{ error() }} } @else { {{ items().length }} prendas encontradas }</p>
+        <p aria-live="polite">@if (loading()) { Actualizando prendas… } @else if (error()) { {{ error() }} } @else { {{ total() }} prendas encontradas }</p>
       </footer>
     </section>
   </ng-template>
@@ -79,8 +81,6 @@
     <p role="alert">{{ error() }}</p>
     <button type="button" (click)="refresh()">Reintentar</button>
   } @else {
-  <div class="results-count" aria-live="polite">{{ items().length }} prendas encontradas</div>
-
   <div class="clothing-grid">
     @for (item of items(); track item.id) {
       <app-clothing-card
@@ -96,4 +96,9 @@
     }
   </div>
   }
+  <footer class="results-toolbar">
+    <div class="results-count" aria-live="polite">{{ total() }} prendas encontradas</div>
+    <app-wardrobe-pagination [page]="page()" [pageSize]="pageSize()" [total]="total()"
+      [disabled]="loading() || !!error()" (pageChange)="changePage($event)" (sizeChange)="changePageSize($event)" />
+  </footer>
 </section>

@@ -3,18 +3,22 @@ import type { Request, Response, NextFunction } from "express";
 import { CategoryService } from "./category.service.js";
 import {
   categorySchema,
+  categoryListQuerySchema,
   categoryIdSchema,
 } from "./category.schema.js";
 import { CategoryError } from "./category.service.js";
 
 export class CategoryController {
   static async findAll(
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction
   ) {
     try {
-      const categories = await CategoryService.findAll(res.locals.userId);
+      const {page, pageSize} = categoryListQuerySchema.parse(req.query);
+      const categories = page !== undefined || pageSize !== undefined
+        ? await CategoryService.findPage(res.locals.userId, page ?? 1, pageSize ?? 12)
+        : await CategoryService.findAll(res.locals.userId);
       res.json(categories);
     } catch (error) {
       next(error);

@@ -1,5 +1,6 @@
 
 import { prisma } from '../../config/prisma.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 
 import type {
   ClothingFilters,
@@ -17,17 +18,21 @@ export class ClothingItemError extends Error {
   }
 }
 
-export class ClothingItemService {
-  static async findAll(userId: string, filters?: ClothingFilters) {
-    return prisma.clothingItem.findMany({
-      where: {
+function clothingWhere(userId: string, filters?: ClothingFilters): Prisma.ClothingItemWhereInput {
+  return {
         userId,
         ...(filters?.categoryIds.length ? { categoryId: { in: filters.categoryIds } } : {}),
         ...(filters?.status ? { status: filters.status } : {}),
         ...(filters?.colors.length ? { color: { in: filters.colors } } : {}),
         ...(filters?.seasons.length ? { seasons: { hasSome: filters.seasons } } : {}),
         ...(filters?.styles.length ? { styles: { hasSome: filters.styles } } : {}),
-      },
+      };
+}
+
+export class ClothingItemService {
+  static async findAll(userId: string, filters?: ClothingFilters) {
+    return prisma.clothingItem.findMany({
+      where: clothingWhere(userId, filters),
       include: {
         category: {
           select: {
@@ -37,10 +42,24 @@ export class ClothingItemService {
           },
         },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: [{createdAt: 'desc'}, {id: 'desc'}],
     });
+  }
+
+  static async findPage(userId: string, filters: ClothingFilters, requestedPage: number, pageSize: number) {
+    const where = clothingWhere(userId, filters);
+    // Count, clamp and fetch from the same snapshot, including after deleting the last item on a page.
+    return prisma.$transaction(async tx => {
+      const total = await tx.clothingItem.count({where});
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const page = Math.min(requestedPage, totalPages);
+      const items = await tx.clothingItem.findMany({
+        where, skip: (page - 1) * pageSize, take: pageSize,
+        orderBy: [{createdAt: 'desc'}, {id: 'desc'}],
+        include: {category: {select: {id: true, name: true, type: true}}},
+      });
+      return {items, total, page, pageSize, totalPages};
+    }, {isolationLevel: 'RepeatableRead'});
   }
 
   static async findById(id: string, userId: string) {
@@ -68,19 +87,25 @@ export class ClothingItemService {
   }
 
   static async create(data: CreateClothingItemInput, userId: string) {
-    await this.ensureCategoryExists(data.categoryId, userId);
-
-    return prisma.clothingItem.create({
-      data: { ...data, userId },
-      include: {
-        category: {
-          select: {
-            id: true,
-            name: true,
-            type: true,
-          },
-        },
-      },
+    const {newCategory, categoryId, ...values} = data;
+    // Category creation and garment insertion either both succeed or both roll back.
+    return prisma.$transaction(async tx => {
+      let category;
+      if (newCategory) {
+        const name = newCategory.name.trim().replace(/\s+/g, ' ');
+        category = await tx.category.findFirst({where: {userId, name: {equals: name, mode: 'insensitive'}}});
+        if (category && category.type !== newCategory.type) {
+          throw new ClothingItemError('Ya existe una categoría con ese nombre y otro tipo. Selecciona otra categoría.', 409);
+        }
+        category ??= await tx.category.create({data: {userId, name, type: newCategory.type}});
+      } else {
+        category = await tx.category.findFirst({where: {id: categoryId, userId}});
+      }
+      if (!category) throw new ClothingItemError('La categoría seleccionada no existe.', 400);
+      return tx.clothingItem.create({
+        data: {...values, userId, categoryId: category.id},
+        include: {category: {select: {id: true, name: true, type: true}}},
+      });
     });
   }
 

@@ -24,3 +24,12 @@ export const CLOTHING_TYPES: {
   { value: 'ACCESSORY', label: 'Accesorio' },
   { value: 'ONE_PIECE', label: 'Prenda completa' }
 ];
+
+export interface CategoryWithCount extends ClothingCategory { count: number; }
+export interface CategoryPage {
+  items: CategoryWithCount[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}

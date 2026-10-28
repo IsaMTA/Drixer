@@ -23,3 +23,8 @@ export const categorySchema = z.object({
 export const categoryIdSchema = z.uuid();
 
 export type CategoryInput = z.infer<typeof categorySchema>;
+
+export const categoryListQuerySchema = z.object({
+  page: z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(z.number().int().max(1_000_000)).optional(),
+  pageSize: z.string().regex(/^[1-9][0-9]*$/).transform(Number).pipe(z.number().int().max(48)).optional(),
+}).strict();
