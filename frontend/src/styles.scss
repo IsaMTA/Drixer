@@ -1,5 +1,8 @@
 
 @use '@angular/material' as mat;
+@use './app/features/outfits/styles/outfit-actions' as outfitActions;
+
+.generator-page, .saved-page { @include outfitActions.buttons; }
 
 /* =========================================
    MYWARDROBE - GLOBAL THEME

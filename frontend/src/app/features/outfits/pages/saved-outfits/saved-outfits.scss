@@ -1,5 +1,7 @@
+@use '../../styles/outfit-actions' as actions;
+
+@include actions.header;
 .saved-page { max-width: 1200px; margin: 0 auto; }
-.page-header { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 30px; }
 .eyebrow { font-size: 11px; letter-spacing: 2px; color: #777; }
 h1 { font-size: clamp(28px, 4vw, 36px); margin: 10px 0; }
 h2 { margin: 0 0 8px; font-size: 21px; overflow-wrap: anywhere; }
@@ -17,15 +19,15 @@ figure img, .image-placeholder { width: 100%; aspect-ratio: 1; object-fit: conta
 figcaption { font-size: 13px; margin-top: 8px; overflow-wrap: anywhere; }
 .garment-status { color: #805400; font-size: 12px; }
 .date, .hint { font-size: 12px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .rename-form { display: grid; gap: 12px; }
-.rename-form input { min-width: 0; width: 100%; padding: 12px; border: 1px solid #c9c6c0; border-radius: 8px; font: inherit; }
+.rename-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; gap: 8px; }
+.rename-row input { min-width: 0; width: 100%; height: 44px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #c9c6c0; border-radius: 8px; font: inherit; font-size: 14px; }
+.rename-row .rename-action { width: 44px; height: 44px; padding: 0; }
 .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 24px; }
 .empty-state > mat-icon { font-size: 36px; width: 38px; height: 38px; color: #8147ab; margin-bottom: 18px; }
 .error { color: #b3261e; }
 @media (max-width: 1000px) { .saved-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 767px) {
-  .page-header { flex-direction: column; align-items: start; gap: 8px; }
   .card-header { flex-direction: column; }
   .saved-card { padding: 20px; }
 }

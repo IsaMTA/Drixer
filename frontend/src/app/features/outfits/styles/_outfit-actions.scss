@@ -1,0 +1,41 @@
+@mixin buttons {
+  .outfit-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 12px; box-sizing: border-box; flex-shrink: 0;
+    border: 1px solid #dfd0ba; border-radius: 10px; background: #eee5d7; color: #584329;
+    font: inherit; font-size: 13px; line-height: 1.4; text-decoration: none; cursor: pointer;
+    mat-icon { margin: 0; width: 20px; height: 20px; font-size: 20px; flex-shrink: 0; }
+    &:hover:not(:disabled) { filter: brightness(.95); }
+    &:focus-visible { outline: 2px solid #665c4a; outline-offset: 3px; }
+    &:disabled { opacity: .45; cursor: default; }
+    &.primary { background: #252525; border-color: #252525; color: white; }
+    &.refresh { background: #e5eeea; border-color: #cddfd5; color: #264e40; }
+    &.danger { background: #f7e9e5; border-color: #e8cfc7; color: #8c3c30; }
+    &.quiet { background: transparent; border-color: #ddd7cd; color: #625b51; }
+  }
+  .header-actions, .card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 1023px) {
+    .header-action { width: 44px; padding: 0; .action-label { display: none; } }
+  }
+  @media (max-width: 767px) {
+    .card-action { width: 44px; padding: 0; .action-label { display: none; } }
+  }
+}
+
+@mixin header {
+  .page-header {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "eyebrow actions" "title title" "description description";
+    align-items: center; gap: 8px 12px; margin-bottom: 28px;
+    .eyebrow { grid-area: eyebrow; font-size: 10px; letter-spacing: 1.5px; }
+    h1 { grid-area: title; margin: 0; }
+    p { grid-area: description; margin: 0; }
+    .header-actions { grid-area: actions; flex-wrap: nowrap; }
+  }
+  @media (min-width: 1024px) {
+    .page-header { grid-template-areas: "eyebrow actions" "title actions" "description description"; }
+  }
+  @media (min-width: 1100px) {
+    .page-header { grid-template-areas: "eyebrow actions" "title actions" "description actions"; gap: 8px 24px; }
+  }
+}

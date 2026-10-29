@@ -1,13 +1,11 @@
 <section class="generator-page">
   <header class="page-header">
-    <div>
-      <span class="eyebrow">DRIXER · COMBINACIONES</span>
-      <h1>¿Qué te pones hoy?</h1>
-      <p>Encuentra una combinación con las prendas disponibles de tu guardarropa.</p>
-    </div>
-    <div>
-      <a mat-button routerLink="/outfits/saved">Mis outfits</a>
-      <a mat-button routerLink="/wardrobe">Ver mi guardarropa</a>
+    <span class="eyebrow">DRIXER · COMBINACIONES</span>
+    <h1>¿Qué te pones hoy?</h1>
+    <p>Encuentra una combinación con las prendas disponibles de tu guardarropa.</p>
+    <div class="header-actions" role="group" aria-label="Acciones de outfits">
+      <a class="outfit-action header-action primary" routerLink="/outfits/saved" aria-label="Mis outfits" title="Mis outfits"><mat-icon aria-hidden="true">bookmarks</mat-icon><span class="action-label">Mis outfits</span></a>
+      <a class="outfit-action header-action" routerLink="/wardrobe" aria-label="Ver mi guardarropa" title="Ver mi guardarropa"><mat-icon aria-hidden="true">checkroom</mat-icon><span class="action-label">Ver mi guardarropa</span></a>
     </div>
   </header>
 
@@ -17,9 +15,20 @@
     <div class="message" role="alert">
       <h2>No pudimos cargar tu guardarropa</h2>
       <p>{{ error() }}</p>
-      <button mat-flat-button type="button" (click)="reload()">Reintentar</button>
+      <button class="outfit-action refresh" type="button" (click)="reload()"><mat-icon aria-hidden="true">refresh</mat-icon>Reintentar</button>
     </div>
   } @else {
+    <div class="mode-tabs" role="tablist" aria-label="Forma de preparar outfits">
+      <button #stylistTab id="stylist-tab" class="mode-tab" type="button" role="tab" aria-controls="stylist-panel" [attr.aria-selected]="mode() === 'stylist'" [tabIndex]="mode() === 'stylist' ? 0 : -1" (click)="activateMode('stylist')" (keydown.arrowright)="activateMode('quick', quickTab, $event)" (keydown.arrowleft)="activateMode('quick', quickTab, $event)" (keydown.home)="activateMode('stylist', stylistTab, $event)" (keydown.end)="activateMode('quick', quickTab, $event)"><mat-icon aria-hidden="true">auto_awesome</mat-icon><span>Estilista personal</span></button>
+      <button #quickTab id="quick-tab" class="mode-tab" type="button" role="tab" aria-controls="quick-panel" [attr.aria-selected]="mode() === 'quick'" [tabIndex]="mode() === 'quick' ? 0 : -1" (click)="activateMode('quick')" (keydown.arrowright)="activateMode('stylist', stylistTab, $event)" (keydown.arrowleft)="activateMode('stylist', stylistTab, $event)" (keydown.home)="activateMode('stylist', stylistTab, $event)" (keydown.end)="activateMode('quick', quickTab, $event)"><mat-icon aria-hidden="true">shuffle</mat-icon><span>Combinación rápida</span></button>
+    </div>
+    <section id="stylist-panel" class="mode-panel" role="tabpanel" aria-labelledby="stylist-tab" [hidden]="mode() !== 'stylist'" tabindex="0">
+    @if (mode() === 'stylist') {
+      <app-outfit-stylist />
+    }
+    </section>
+    <section id="quick-panel" class="mode-panel" role="tabpanel" aria-labelledby="quick-tab" [hidden]="mode() !== 'quick'" tabindex="0">
+    @if (mode() === 'quick') {
     <div class="generator-layout">
       <section class="preferences" aria-labelledby="preferences-heading">
         <h2 id="preferences-heading">A tu medida</h2>
@@ -47,18 +56,19 @@
           Incluir un accesorio
         </label>
         <p class="hint">Las prendas deben tener la temporada y el estilo seleccionados. Cada conjunto incluye calzado.</p>
-        <button mat-flat-button type="button" [disabled]="!plan().count || saving()" (click)="generate()">
-          <mat-icon>auto_awesome</mat-icon>
+        <button class="outfit-action primary" type="button" [disabled]="!plan().count || saving()" (click)="generate()">
+          <mat-icon aria-hidden="true">shuffle</mat-icon>
           {{ outfit().length ? 'Generar otra combinación' : 'Generar outfit' }}
         </button>
         @if (plan().count === 1 && outfit().length) {
           <p class="hint">Esta es la única combinación disponible con estos filtros.</p>
         }
         @if (outfit().length) {
-          <button mat-stroked-button type="button" [disabled]="saving() || saved()" (click)="saveOutfit()">
+          <button class="outfit-action" type="button" [disabled]="saving() || saved()" (click)="saveOutfit()">
+            <mat-icon aria-hidden="true">{{ saved() ? 'bookmark_added' : 'bookmark_add' }}</mat-icon>
             {{ saving() ? 'Guardando...' : saved() ? 'Outfit guardado' : 'Guardar outfit' }}
           </button>
-          @if (saved()) { <a mat-button routerLink="/outfits/saved">Ver mis outfits</a> }
+          @if (saved()) { <a class="outfit-action quiet" routerLink="/outfits/saved"><mat-icon aria-hidden="true">bookmarks</mat-icon>Ver mis outfits</a> }
         }
         @if (saveError()) { <p role="alert">{{ saveError() }}</p> }
       </section>
@@ -70,7 +80,7 @@
             <mat-icon>checkroom</mat-icon>
             <h3>Tu guardarropa está por estrenar</h3>
             <p>Agrega tus primeras prendas para empezar a combinar.</p>
-            <a mat-flat-button routerLink="/wardrobe/new">Agregar prenda</a>
+            <a class="outfit-action primary" routerLink="/wardrobe/new"><mat-icon aria-hidden="true">add</mat-icon>Agregar prenda</a>
           </div>
         } @else if (!plan().count) {
           <div class="empty-state">
@@ -81,7 +91,7 @@
               @for (missing of plan().missing; track missing) { <li>{{ missing }}</li> }
             </ul>
             <p>Cambia los filtros o agrega prendas disponibles a tu guardarropa.</p>
-            <a mat-button routerLink="/wardrobe/new">Agregar prenda</a>
+            <a class="outfit-action" routerLink="/wardrobe/new"><mat-icon aria-hidden="true">add</mat-icon>Agregar prenda</a>
           </div>
         } @else if (!outfit().length) {
           <div class="empty-state">
@@ -109,5 +119,7 @@
         }
       </section>
     </div>
+    }
+    </section>
   }
 </section>

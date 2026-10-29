@@ -1,3 +1,4 @@
+import { OutfitStylist } from '../../components/outfit-stylist/outfit-stylist';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -14,12 +15,18 @@ import { OutfitNameDialog } from '../../components/outfit-name-dialog';
 import { Notification } from '../../../../services/notification';
 
 @Component({
-  imports: [RouterLink, FormsModule, MatButtonModule, MatIconModule],
+  imports: [RouterLink, FormsModule, MatButtonModule, MatIconModule, OutfitStylist],
   selector: 'app-outfit-generator',
   styleUrl: './outfit-generator.scss',
   templateUrl: './outfit-generator.html',
 })
 export class OutfitGenerator implements OnInit {
+  readonly mode = signal<'stylist' | 'quick'>('stylist');
+  activateMode(mode: 'stylist' | 'quick', tab?: HTMLButtonElement, event?: Event): void {
+    event?.preventDefault();
+    this.mode.set(mode);
+    tab?.focus();
+  }
   private readonly wardrobe = inject(Wardrobe);
   private readonly outfits = inject(Outfits);
   private readonly dialog = inject(MatDialog);

@@ -1,13 +1,11 @@
 <section class="saved-page">
   <header class="page-header">
-    <div>
-      <span class="eyebrow">DRIXER · TU COLECCIÓN</span>
-      <h1>Mis outfits</h1>
-      <p>Tus combinaciones favoritas, listas para volver a usarlas.</p>
-    </div>
-    <div class="actions">
-      <button mat-button type="button" [disabled]="loading() || !!pending()" (click)="reload()">Actualizar</button>
-      <a mat-flat-button routerLink="/outfits/generate">Crear combinación</a>
+    <span class="eyebrow">DRIXER · TU COLECCIÓN</span>
+    <h1>Mis outfits</h1>
+    <p>Tus combinaciones favoritas, listas para volver a usarlas.</p>
+    <div class="header-actions" role="group" aria-label="Acciones de mis outfits">
+      <button class="outfit-action header-action refresh" type="button" aria-label="Actualizar outfits" title="Actualizar outfits" [disabled]="loading() || !!pending()" (click)="reload()"><mat-icon aria-hidden="true">refresh</mat-icon><span class="action-label">Actualizar</span></button>
+      <a class="outfit-action header-action primary" routerLink="/outfits/generate" aria-label="Crear combinación" title="Crear combinación"><mat-icon aria-hidden="true">add</mat-icon><span class="action-label">Crear combinación</span></a>
     </div>
   </header>
   @if (loading()) {
@@ -16,7 +14,7 @@
     <div class="empty-state" role="alert">
       <h2>No pudimos cargar tus outfits</h2>
       <p>{{ error() }}</p>
-      <button mat-flat-button type="button" (click)="reload()">Reintentar</button>
+      <button class="outfit-action refresh" type="button" (click)="reload()"><mat-icon aria-hidden="true">refresh</mat-icon>Reintentar</button>
     </div>
   } @else {
     @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
@@ -50,16 +48,16 @@
           @if (editingId() === outfit.id) {
             <form class="rename-form" (ngSubmit)="rename(outfit)">
               <label [for]="'name-' + outfit.id">Nombre del outfit</label>
-              <input [id]="'name-' + outfit.id" name="outfitName" maxlength="80" required [disabled]="!!pending()" [ngModel]="editingName()" (ngModelChange)="editingName.set($event)" />
-              <div class="actions">
-                <button mat-flat-button type="submit" [disabled]="!!pending() || !editingName().trim() || editingName().trim().length > 80">Guardar nombre</button>
-                <button mat-button type="button" [disabled]="!!pending()" (click)="editingId.set(null)">Cancelar</button>
+              <div class="rename-row">
+                <input [id]="'name-' + outfit.id" name="outfitName" maxlength="80" required [disabled]="!!pending()" [ngModel]="editingName()" (ngModelChange)="editingName.set($event)" />
+                <button class="outfit-action refresh rename-action" type="submit" aria-label="Guardar nombre" title="Guardar nombre" [disabled]="!!pending() || !editingName().trim() || editingName().trim().length > 80"><mat-icon aria-hidden="true">check</mat-icon></button>
+                <button class="outfit-action danger rename-action" type="button" aria-label="Cancelar edición" title="Cancelar edición" [disabled]="!!pending()" (click)="editingId.set(null)"><mat-icon aria-hidden="true">close</mat-icon></button>
               </div>
             </form>
           } @else {
-            <div class="actions">
-              <button mat-button type="button" [disabled]="!!pending()" (click)="startRename(outfit)" [attr.aria-label]="'Renombrar ' + outfit.name">Renombrar</button>
-              <button mat-button type="button" [disabled]="!!pending()" (click)="confirmDelete(outfit)" [attr.aria-label]="'Eliminar ' + outfit.name">Eliminar</button>
+            <div class="card-actions" role="group" [attr.aria-label]="'Acciones de ' + outfit.name">
+              <button class="outfit-action card-action" type="button" [disabled]="!!pending()" (click)="startRename(outfit)" [attr.aria-label]="'Renombrar ' + outfit.name" title="Renombrar outfit"><mat-icon aria-hidden="true">edit</mat-icon><span class="action-label">Renombrar</span></button>
+              <button class="outfit-action card-action danger" type="button" [disabled]="!!pending()" (click)="confirmDelete(outfit)" [attr.aria-label]="'Eliminar ' + outfit.name" title="Eliminar outfit"><mat-icon aria-hidden="true">delete_outline</mat-icon><span class="action-label">Eliminar</span></button>
             </div>
           }
         </article>
@@ -68,7 +66,7 @@
           <mat-icon>bookmark_border</mat-icon>
           <h2>Tu colección comienza con un outfit</h2>
           <p>Genera una combinación y guárdala con un nombre para encontrarla aquí.</p>
-          <a mat-flat-button routerLink="/outfits/generate">Generar mi primer outfit</a>
+          <a class="outfit-action primary" routerLink="/outfits/generate"><mat-icon aria-hidden="true">auto_awesome</mat-icon>Generar mi primer outfit</a>
         </div>
       }
     </div>

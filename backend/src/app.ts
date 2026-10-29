@@ -1,3 +1,4 @@
+import stylistRoutes from './modules/stylist/stylist.routes.js';
 import garmentAnalysisRoutes from './modules/garment-analysis/garment-analysis.routes.js';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -45,6 +46,7 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/categories", requireAuth, categoryRoutes);
 app.use('/api/clothing-items', requireAuth, clothingItemRoutes);
 app.use('/api/outfits', requireAuth, outfitRoutes);
+app.use('/api/stylist', requireAuth, stylistRoutes);
 app.use('/api/garment-analysis', requireAuth, garmentAnalysisRoutes);
 
 app.use(errorMiddleware);

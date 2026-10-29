@@ -76,7 +76,7 @@
   </ng-template>
 
   @if (loading()) {
-    <p role="status">Cargando guardarropa...</p>
+    <p class="loading-state" role="status"><span class="loading-spinner" aria-hidden="true"></span>Cargando guardarropa...</p>
   } @else if (error()) {
     <p role="alert">{{ error() }}</p>
     <button type="button" (click)="refresh()">Reintentar</button>

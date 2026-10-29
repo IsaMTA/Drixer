@@ -1,0 +1,41 @@
+<section class="stylist" aria-labelledby="stylist-heading">
+  <div class="intro"><span class="eyebrow">TU ESTILISTA PERSONAL</span><h2 id="stylist-heading">Un look para tus planes</h2><p>Cuéntame la ocasión. Buscaré opciones en tu guardarropa y podremos ajustarlas juntos.</p></div>
+  <div class="stylist-layout">
+    <form class="brief" (ngSubmit)="ask()">
+      @if (history().length) {<p class="hint"><strong>Tu ocasión:</strong> {{ history()[0].text }}</p>}
+      <label for="stylist-message">{{ history().length ? '¿Qué quieres ajustar?' : '¿Para qué te quieres vestir?' }}</label>
+      <textarea id="stylist-message" name="message" [(ngModel)]="message" rows="4" maxlength="1200" required [disabled]="pending() || saving() !== null" placeholder="Tengo una presentación y quiero un look formal con mis tenis blancos."></textarea>
+      <details class="optional-settings">
+        <summary><mat-icon aria-hidden="true">tune</mat-icon><span>Opciones adicionales</span><mat-icon class="expand-icon" aria-hidden="true">expand_more</mat-icon></summary>
+        <div class="settings-content">
+      <label for="stylist-date">Fecha de la ocasión <span>(opcional)</span></label>
+      <input id="stylist-date" name="date" type="date" [(ngModel)]="date" (ngModelChange)="invalidate()" [disabled]="pending() || saving() !== null" />
+      <label for="stylist-required">Quiero usar esta prenda <span>(opcional)</span></label>
+      <div class="required-picker"><select id="stylist-required" name="required" [(ngModel)]="requiredId" [disabled]="pending() || saving() !== null || requiredIds().length >= 5"><option value="">Selecciona una prenda disponible</option>@for (item of available(); track item.id) {<option [value]="item.id">{{ item.name }} · {{ item.color }}</option>}</select><button class="outfit-action quiet add-required" type="button" title="Añadir prenda obligatoria" aria-label="Añadir prenda obligatoria" (click)="addRequired()" [disabled]="!requiredId || pending() || saving() !== null || requiredIds().length >= 5"><mat-icon>add</mat-icon></button></div>
+      @for (item of requiredItems(); track item.id) {<button class="chip" type="button" [disabled]="pending() || saving() !== null" (click)="removeRequired(item.id)" [attr.aria-label]="'Quitar obligación de usar ' + item.name">{{ item.name }} <span aria-hidden="true">×</span></button>}
+      @if (excludedItems().length) {<p class="hint">Excluidas de esta consulta:</p>@for (item of excludedItems(); track item.id) {<button class="chip" type="button" [disabled]="pending() || saving() !== null" (click)="restore(item.id)" [attr.aria-label]="'Volver a incluir ' + item.name">{{ item.name }} · Volver a incluir</button>}}
+        </div>
+      </details>
+      <button class="outfit-action primary" type="submit" [disabled]="!message.trim() || pending() || saving() !== null"><mat-icon>auto_awesome</mat-icon>{{ history().length ? 'Ajustar propuestas' : 'Preparar mis outfits' }}</button>
+      <p class="hint">Usa prendas disponibles de tu cuenta. La ocasión, las preferencias y los datos de las prendas se envían a Gemini para preparar las propuestas.</p>
+      @if (history().length) {<button class="outfit-action quiet" type="button" (click)="reset()" [disabled]="pending() || saving() !== null"><mat-icon aria-hidden="true">restart_alt</mat-icon>Nueva ocasión</button>}
+    </form>
+    <div class="suggestions" [attr.aria-busy]="pending()">
+      @if (pending()) {<div class="empty" role="status"><mat-icon class="pulse">auto_awesome</mat-icon><h3>Preparando tus opciones</h3><p>Consultando tu guardarropa y comprobando las combinaciones…</p><button class="outfit-action quiet" type="button" (click)="cancel()"><mat-icon aria-hidden="true">close</mat-icon>Cancelar</button></div>}
+      @if (error()) {<div class="notice" role="alert">{{ error() }}</div>}
+      @if (!pending() && result(); as answer) {
+        <div class="answer" aria-live="polite"><p>{{ answer.message }}</p><div class="steps">@for (step of answer.steps; track step) {<span><mat-icon>check</mat-icon>{{ step }}</span>}</div></div>
+        @for (proposal of answer.proposals; track $index; let index = $index) {
+          <article class="proposal"><div class="proposal-heading"><span class="eyebrow">OPCIÓN {{ index + 1 }}</span><h3>{{ proposal.name }}</h3><p>{{ proposal.explanation }}</p></div><div class="garments">
+            @for (item of proposal.items; track item.id) {
+              <div class="garment">@if (item.imageUrl) {<img [src]="item.imageUrl" [alt]="item.name" loading="lazy" />} @else {<div class="placeholder"><mat-icon>checkroom</mat-icon></div>}<strong>{{ item.name }}</strong><span>{{ item.color }}</span><button class="outfit-action card-action quiet" type="button" title="Cambiar prenda" (click)="ask(item)" [disabled]="pending() || saving() !== null || requiredIds().includes(item.id)" [attr.aria-label]="'Reemplazar ' + item.name"><mat-icon aria-hidden="true">swap_horiz</mat-icon><span class="action-label">Cambiar</span></button></div>
+            }
+          </div><button class="outfit-action primary" type="button" (click)="save(proposal, index)" [disabled]="pending() || saving() !== null || saved().includes(index)"><mat-icon aria-hidden="true">{{ saved().includes(index) ? 'bookmark_added' : 'bookmark_add' }}</mat-icon>{{ saved().includes(index) ? 'Outfit guardado' : saving() === index ? 'Guardando…' : 'Elegir y guardar' }}</button></article>
+        }
+        @if (saved().length) {<a class="outfit-action quiet" routerLink="/outfits/saved"><mat-icon aria-hidden="true">bookmarks</mat-icon>Ver mis outfits</a>}
+      }
+      @if (!pending() && !result() && !error()) {<div class="empty"><mat-icon>checkroom</mat-icon><h3>Tu armario, con una intención</h3><p>Una cena, un día de oficina o una salida informal. Empieza por contarme tus planes.</p></div>}
+      @if (saveError()) {<p class="notice" role="alert">{{ saveError() }}</p>}
+    </div>
+  </div>
+</section>

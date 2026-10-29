@@ -4,6 +4,11 @@
   margin: 0 auto;
 }
 
+.loading-state { display: flex; align-items: center; gap: 10px; min-height: 44px; color: #777; font-size: 14px; }
+.loading-spinner { width: 18px; height: 18px; flex: 0 0 18px; border: 2px solid #ddd7cd; border-top-color: #625b51; border-radius: 50%; animation: wardrobe-spin .75s linear infinite; }
+@keyframes wardrobe-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }
+
 .page-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
