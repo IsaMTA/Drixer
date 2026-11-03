@@ -1,12 +1,15 @@
 <section class="form-page">
-  <header class="page-header">
+  <header
+    class="page-header"
+    [class.has-photo-action]="!isEditing() && (batchMode() || imagePreview())"
+  >
     <a routerLink="/wardrobe" class="back-link">
       <mat-icon>arrow_back</mat-icon>
       Volver al guardarropa
     </a>
 
     <h1>
-      {{ isEditing() ? 'Editar prenda' : 'Agregar nueva prenda' }}
+      {{ isEditing() ? 'Editar prenda' : 'Agregar prendas' }}
     </h1>
 
     <p>
@@ -16,6 +19,24 @@
           : 'Registra tu ropa para comenzar a crear outfits.'
       }}
     </p>
+    @if (!isEditing() && (batchMode() || imagePreview())) {
+      <button
+        class="add-photos-button"
+        type="button"
+        (click)="morePhotos.click()"
+        [disabled]="saving() || loading() || !!loadError() || analyzing() || processingImage()"
+      >
+        <mat-icon aria-hidden="true">add_photo_alternate</mat-icon>Agregar más fotos
+      </button>
+      <input
+        #morePhotos
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp"
+        (change)="onImageSelected($event, !batchMode())"
+        hidden
+      />
+    }
   </header>
 
   @if (loading()) {
@@ -25,189 +46,385 @@
     <p role="alert">{{ loadError() }}</p>
     <button type="button" (click)="ngOnInit()">Reintentar</button>
   }
-  <form [formGroup]="form" (ngSubmit)="save()" class="clothing-form" [class.photo-first]="!showDetails()">
-    <div class="image-section">
-      @if (!isEditing()) {
-        <p class="photo-hint">Sube una foto de una sola prenda. Gemini la analizará para sugerir sus datos; tú decides qué guardar.</p>
-      }
-      <label for="clothing-image" class="image-upload">
-        @if (imagePreview()) {
-          <img [src]="imagePreview()" alt="Vista previa de la prenda" />
-        } @else {
-          <mat-icon>add_photo_alternate</mat-icon>
-          <strong>Agregar fotografía</strong>
-          <span>JPG, PNG o WebP · Máximo 5 MB</span>
-        }
-      </label>
-
-      <input
-        id="clothing-image"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        (change)="onImageSelected($event)"
-        [disabled]="saving() || loading()"
-        hidden
-      />
-
-      @if (imageError()) {
-        <p class="error">{{ imageError() }}</p>
-      }
-    </div>
-
-    @if (processingImage() || analyzing() || showDetails()) {
-    <div class="fields-section">
-      @if (processingImage()) { <p role="status">Preparando fotografía…</p> }
-      @if (!isEditing()) {
-        <aside class="analysis-card" aria-label="Interpretación de la fotografía" aria-live="polite">
-          <span class="analysis-eyebrow">ASISTENTE VISUAL</span>
-          @if (analyzing()) {
-            <h2 class="analysis-loading">
-              <mat-spinner [diameter]="24" [strokeWidth]="3" aria-label="Análisis de la prenda en curso"></mat-spinner>
-              <span>Analizando tu prenda…</span>
-            </h2>
-            <p>Buscando su tipo, categoría, color y estilos posibles.</p>
-            <button mat-button type="button" (click)="useManualEntry()">Continuar manualmente</button>
-          } @else if (interpretation(); as result) {
-            <h2>{{ result.recognizable ? 'Esto es lo que veo' : 'Necesito otra mirada' }}</h2>
-            <p>{{ result.explanation }}</p>
-            @if (result.recognizable) {
-              <p><strong>Tipo:</strong> {{ typeLabel(result.type) }}</p>
-              <p>Los datos sugeridos están en el formulario. Puedes corregirlos antes de guardar.</p>
-            }
-            @for (doubt of result.uncertainties; track $index) { <p class="analysis-doubt">{{ doubt }}</p> }
-            <button mat-button type="button" (click)="useManualEntry()">Completar manualmente</button>
-          } @else {
-            <h2>Tu foto, el punto de partida</h2><p>Te sugeriremos los datos sin guardar nada hasta que confirmes.</p>
-          }
-          @if (analysisError()) { <p class="error" role="alert">{{ analysisError() }}</p> }
-          @if (imagePreview() && !analyzing()) {
-            <button mat-stroked-button type="button" (click)="analyzePhoto()" [disabled]="saving() || loading() || processingImage()">
-              {{ interpretation() || analysisError() ? 'Volver a analizar' : 'Analizar fotografía' }}
-            </button>
-          }
-        </aside>
-      }
-      @if (showDetails()) {
-      <fieldset class="garment-fields" [disabled]="analyzing() || processingImage() || saving() || loading()" [attr.inert]="analyzing() || processingImage() || saving() || loading() ? '' : null">
-      <mat-form-field appearance="outline">
-        <mat-label>Nombre de la prenda</mat-label>
-        <input matInput formControlName="name" placeholder="Ej. Camisa Oxford azul" />
-
-        @if (form.controls.name.hasError('required')) {
-          <mat-error>El nombre es obligatorio.</mat-error>
-        }
-        @if (form.controls.name.hasError('maxlength')) {
-          <mat-error>Máximo 80 caracteres.</mat-error>
-        }
-      </mat-form-field>
-
-      <div class="field-row">
-        <mat-form-field appearance="outline">
-          <mat-label>Categoría</mat-label>
-          <mat-select formControlName="categoryId" panelClass="wardrobe-select-panel">
-            @for (category of categories(); track category.id) {
-              <mat-option [value]="category.id">
-                {{ category.name }}
-              </mat-option>
-            }
-            @if (!isEditing()) { <mat-option value="__new__">Crear una categoría nueva…</mat-option> }
-          </mat-select>
-          <mat-error>Selecciona una categoría.</mat-error>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Color principal</mat-label>
-          <mat-select formControlName="color" panelClass="wardrobe-select-panel">
-            @for (color of colors; track color) {
-              <mat-option [value]="color">
-                {{ color }}
-              </mat-option>
-            }
-          </mat-select>
-          <mat-error>Selecciona un color.</mat-error>
-        </mat-form-field>
-      </div>
-
-      @if (form.controls.categoryId.value === '__new__') {
-        <div class="new-category" [formGroup]="newCategoryForm">
-          <p>Esta categoría se creará junto con la prenda al guardar.</p>
-          <mat-form-field appearance="outline">
-            <mat-label>Nombre de la nueva categoría</mat-label><input matInput formControlName="name" maxlength="60" />
-            <mat-error>Escribe un nombre de hasta 60 caracteres.</mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Tipo de prenda</mat-label><mat-select formControlName="type">
-              @for (type of types; track type.value) { <mat-option [value]="type.value">{{ type.label }}</mat-option> }
-            </mat-select>
-          </mat-form-field>
+  @if (batchMode()) {
+    <section class="batch-section" aria-labelledby="batch-title">
+      <div class="batch-header">
+        <div>
+          <h2 id="batch-title">Prendas por agregar · {{ pendingGarments().length }}</h2>
+          <p>
+            Cada foto se analiza por separado. Abre una prenda lista para revisar sus datos y
+            guardarla.
+          </p>
         </div>
+      </div>
+      @if (!pendingGarments().length) {
+        <p class="batch-empty" role="status">
+          No quedan prendas pendientes. Puedes agregar más fotos o volver al guardarropa.
+        </p>
       }
-      <div class="selection-group">
-        <label class="selection-label">Temporadas</label>
-
-        <mat-chip-listbox aria-label="Seleccionar temporadas" multiple>
-          @for (season of seasons; track season.value) {
-            <mat-chip-option
-              [selected]="form.controls.seasons.value.includes(season.value)"
-              (selectionChange)="onChipSelectionChange('seasons', season.value, $event.selected)"
+      <div class="garment-grid">
+        @for (item of pendingGarments(); track item.id) {
+          <article
+            class="pending-card"
+            [class.has-error]="item.state === 'error' || item.state === 'invalid'"
+            [class.is-ready]="item.state === 'ready'"
+          >
+            <button
+              class="remove-pending"
+              mat-icon-button
+              type="button"
+              (click)="removeGarment(item.id)"
+              [attr.aria-label]="'Eliminar ' + item.filename + ' de la lista'"
             >
-              {{ season.label }}
-            </mat-chip-option>
-          }
-        </mat-chip-listbox>
-
-        @if (form.controls.seasons.touched && form.controls.seasons.invalid) {
-          <p class="error">Selecciona al menos una temporada.</p>
+              <mat-icon>close</mat-icon>
+            </button>
+            <button
+              class="pending-content"
+              type="button"
+              (click)="openGarment(item.id)"
+              [disabled]="item.state !== 'ready' && item.state !== 'error'"
+              [attr.aria-label]="'Revisar ' + item.filename"
+            >
+              <div class="pending-image">
+                @if (item.thumbnail || item.image; as photo) {
+                  <img [src]="photo" alt="" />
+                } @else {
+                  <mat-icon aria-hidden="true">checkroom</mat-icon>
+                }
+              </div>
+              <div class="pending-details">
+                <div class="pending-status" role="status" aria-live="polite">
+                  @switch (item.state) {
+                    @case ('queued') {
+                      <mat-spinner [diameter]="20" [strokeWidth]="2" /><span
+                        >Esperando análisis…</span
+                      >
+                    }
+                    @case ('processing') {
+                      <mat-spinner [diameter]="20" [strokeWidth]="2" /><span
+                        >Preparando fotografía…</span
+                      >
+                    }
+                    @case ('analyzing') {
+                      <mat-spinner [diameter]="20" [strokeWidth]="2" /><span
+                        >Analizando tu prenda…</span
+                      >
+                    }
+                    @case ('ready') {
+                      <mat-icon>check_circle</mat-icon><span>Análisis listo</span>
+                    }
+                    @case ('error') {
+                      <mat-icon>error_outline</mat-icon
+                      ><span>No se pudo completar el análisis</span>
+                    }
+                    @case ('invalid') {
+                      <mat-icon>error_outline</mat-icon><span>Fotografía no válida</span>
+                    }
+                  }
+                </div>
+                @if (item.error) {
+                  <p class="error" [title]="item.error">{{ item.error }}</p>
+                }
+                @if (item.state === 'ready') {
+                  <span class="pending-action"
+                    >Revisar y agregar prenda<mat-icon>arrow_forward</mat-icon></span
+                  >
+                }
+                @if (item.state === 'error') {
+                  <span class="pending-action">Agregar manualmente<mat-icon>edit</mat-icon></span>
+                }
+              </div>
+            </button>
+          </article>
         }
       </div>
+    </section>
+  } @else {
+    <ng-container [ngTemplateOutlet]="garmentEditor" />
+  }
+</section>
 
-      <div class="selection-group">
-        <label class="selection-label">Estilos</label>
-
-        <mat-chip-listbox aria-label="Seleccionar estilos" multiple>
-          @for (style of styles; track style.value) {
-            <mat-chip-option
-              [selected]="form.controls.styles.value.includes(style.value)"
-              (selectionChange)="onChipSelectionChange('styles', style.value, $event.selected)"
-            >
-              {{ style.label }}
-            </mat-chip-option>
-          }
-        </mat-chip-listbox>
-
-        @if (form.controls.styles.touched && form.controls.styles.invalid) {
-          <p class="error">Selecciona al menos un estilo.</p>
-        }
-      </div>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Estado de la prenda</mat-label>
-        <mat-select formControlName="status">
-          <mat-option value="CLEAN">Disponible</mat-option>
-          <mat-option value="DIRTY">Sucia</mat-option>
-          <mat-option value="WASHING">En lavado</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      </fieldset>
-      @if (interpretation()?.recognizable) {
-        <label class="review-confirmation"><input type="checkbox" [checked]="reviewed()" (change)="reviewed.set($any($event.target).checked)" [disabled]="analyzing() || saving()" />
-          Revisé los datos de esta prenda y confirmo que son correctos.
-        </label>
-      }
-      @if (saveError()) {
-        <p class="error">{{ saveError() }}</p>
-      }
-
-      <div class="form-actions">
-        <a mat-button routerLink="/wardrobe"> Cancelar </a>
-
-        <button mat-flat-button type="submit" [disabled]="saving() || loading() || !!loadError() || analyzing() || processingImage() || (!!interpretation()?.recognizable && !reviewed())">
-          {{ saving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Guardar prenda' }}
+<ng-template #garmentEditor>
+  <div [class.garment-modal]="batchMode()">
+    @if (batchMode()) {
+      <div class="modal-heading">
+        <h2 id="garment-editor-title">Revisar prenda</h2>
+        <button
+          mat-icon-button
+          type="button"
+          aria-label="Cerrar revisión"
+          (click)="closeGarment()"
+          [disabled]="saving()"
+        >
+          <mat-icon>close</mat-icon>
         </button>
       </div>
-      }
-    </div>
     }
-  </form>
-</section>
+    <form
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      class="clothing-form"
+      [class.photo-first]="!isEditing()"
+    >
+      <div class="image-section">
+        @if (!isEditing() && !batchMode()) {
+          <p class="photo-hint">
+            Sube una o varias fotos, con una prenda por imagen. Tú decides qué guardar.
+          </p>
+        }
+        <label
+          [attr.for]="batchMode() ? null : 'clothing-image'"
+          class="image-upload"
+          [class.preview-only]="batchMode()"
+        >
+          @if (imagePreview()) {
+            <img [src]="imagePreview()" alt="Vista previa de la prenda" />
+          } @else {
+            <mat-icon>add_photo_alternate</mat-icon>
+            <strong>{{ isEditing() ? 'Agregar fotografía' : 'Seleccionar fotos' }}</strong>
+            @if (!isEditing()) {
+              <span>Para seleccionar varias en Windows, mantén Ctrl al hacer clic.</span>
+            }
+            <span>JPG, PNG o WebP · Máximo 5 MB</span>
+          }
+        </label>
+
+        <input
+          id="clothing-image"
+          type="file"
+          [multiple]="!isEditing()"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="onImageSelected($event)"
+          [disabled]="saving() || loading() || batchMode()"
+          hidden
+        />
+
+        @if (imageError()) {
+          <p class="error">{{ imageError() }}</p>
+        }
+      </div>
+
+      @if (processingImage() || analyzing() || showDetails()) {
+        <div class="fields-section">
+          @if (processingImage()) {
+            <p role="status">Preparando fotografía…</p>
+          }
+          @if (!isEditing()) {
+            <aside
+              class="analysis-card"
+              aria-label="Interpretación de la fotografía"
+              aria-live="polite"
+            >
+              <span class="analysis-eyebrow">ASISTENTE VISUAL</span>
+              @if (analyzing()) {
+                <h2 class="analysis-loading">
+                  <mat-spinner
+                    [diameter]="24"
+                    [strokeWidth]="3"
+                    aria-label="Análisis de la prenda en curso"
+                  ></mat-spinner>
+                  <span>Analizando tu prenda…</span>
+                </h2>
+                <p>Buscando su tipo, categoría, color y estilos posibles.</p>
+                <button mat-button type="button" (click)="useManualEntry()">
+                  Continuar manualmente
+                </button>
+              } @else if (interpretation(); as result) {
+                <h2>{{ result.recognizable ? 'Esto es lo que veo' : 'Necesito otra mirada' }}</h2>
+                <p>{{ result.explanation }}</p>
+                @if (result.recognizable) {
+                  <p><strong>Tipo:</strong> {{ typeLabel(result.type) }}</p>
+                  <p>
+                    Los datos sugeridos están en el formulario. Puedes corregirlos antes de guardar.
+                  </p>
+                }
+                @for (doubt of result.uncertainties; track $index) {
+                  <p class="analysis-doubt">{{ doubt }}</p>
+                }
+                <button mat-button type="button" (click)="useManualEntry()">
+                  Completar manualmente
+                </button>
+              } @else {
+                <h2>Tu foto, el punto de partida</h2>
+                <p>Te sugeriremos los datos sin guardar nada hasta que confirmes.</p>
+              }
+              @if (analysisError()) {
+                <p class="error" role="alert">{{ analysisError() }}</p>
+              }
+              @if (imagePreview() && !analyzing() && !batchMode()) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="analyzePhoto()"
+                  [disabled]="saving() || loading() || processingImage()"
+                >
+                  {{
+                    interpretation() || analysisError()
+                      ? 'Volver a analizar'
+                      : 'Analizar fotografía'
+                  }}
+                </button>
+              }
+            </aside>
+          }
+          @if (showDetails()) {
+            <fieldset
+              class="garment-fields"
+              [disabled]="analyzing() || processingImage() || saving() || loading()"
+              [attr.inert]="analyzing() || processingImage() || saving() || loading() ? '' : null"
+            >
+              <mat-form-field appearance="outline">
+                <mat-label>Nombre de la prenda</mat-label>
+                <input matInput formControlName="name" placeholder="Ej. Camisa Oxford azul" />
+
+                @if (form.controls.name.hasError('required')) {
+                  <mat-error>El nombre es obligatorio.</mat-error>
+                }
+                @if (form.controls.name.hasError('maxlength')) {
+                  <mat-error>Máximo 80 caracteres.</mat-error>
+                }
+              </mat-form-field>
+
+              <div class="field-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Categoría</mat-label>
+                  <mat-select formControlName="categoryId" panelClass="wardrobe-select-panel">
+                    @for (category of categories(); track category.id) {
+                      <mat-option [value]="category.id">
+                        {{ category.name }}
+                      </mat-option>
+                    }
+                    @if (!isEditing()) {
+                      <mat-option value="__new__">Crear una categoría nueva…</mat-option>
+                    }
+                  </mat-select>
+                  <mat-error>Selecciona una categoría.</mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Color principal</mat-label>
+                  <mat-select formControlName="color" panelClass="wardrobe-select-panel">
+                    @for (color of colors; track color) {
+                      <mat-option [value]="color">
+                        {{ color }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                  <mat-error>Selecciona un color.</mat-error>
+                </mat-form-field>
+              </div>
+
+              @if (form.controls.categoryId.value === '__new__') {
+                <div class="new-category" [formGroup]="newCategoryForm">
+                  <p>Esta categoría se creará junto con la prenda al guardar.</p>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Nombre de la nueva categoría</mat-label
+                    ><input matInput formControlName="name" maxlength="60" />
+                    <mat-error>Escribe un nombre de hasta 60 caracteres.</mat-error>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Tipo de prenda</mat-label
+                    ><mat-select formControlName="type">
+                      @for (type of types; track type.value) {
+                        <mat-option [value]="type.value">{{ type.label }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
+              <div class="selection-group">
+                <label class="selection-label">Temporadas</label>
+
+                <mat-chip-listbox aria-label="Seleccionar temporadas" multiple>
+                  @for (season of seasons; track season.value) {
+                    <mat-chip-option
+                      [selected]="form.controls.seasons.value.includes(season.value)"
+                      (selectionChange)="
+                        onChipSelectionChange('seasons', season.value, $event.selected)
+                      "
+                    >
+                      {{ season.label }}
+                    </mat-chip-option>
+                  }
+                </mat-chip-listbox>
+
+                @if (form.controls.seasons.touched && form.controls.seasons.invalid) {
+                  <p class="error">Selecciona al menos una temporada.</p>
+                }
+              </div>
+
+              <div class="selection-group">
+                <label class="selection-label">Estilos</label>
+
+                <mat-chip-listbox aria-label="Seleccionar estilos" multiple>
+                  @for (style of styles; track style.value) {
+                    <mat-chip-option
+                      [selected]="form.controls.styles.value.includes(style.value)"
+                      (selectionChange)="
+                        onChipSelectionChange('styles', style.value, $event.selected)
+                      "
+                    >
+                      {{ style.label }}
+                    </mat-chip-option>
+                  }
+                </mat-chip-listbox>
+
+                @if (form.controls.styles.touched && form.controls.styles.invalid) {
+                  <p class="error">Selecciona al menos un estilo.</p>
+                }
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Estado de la prenda</mat-label>
+                <mat-select formControlName="status">
+                  <mat-option value="CLEAN">Disponible</mat-option>
+                  <mat-option value="DIRTY">Sucia</mat-option>
+                  <mat-option value="WASHING">En lavado</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </fieldset>
+            @if (interpretation()?.recognizable) {
+              <label class="review-confirmation"
+                ><input
+                  type="checkbox"
+                  [checked]="reviewed()"
+                  (change)="reviewed.set($any($event.target).checked)"
+                  [disabled]="analyzing() || saving()"
+                />
+                Revisé los datos de esta prenda y confirmo que son correctos.
+              </label>
+            }
+            @if (saveError()) {
+              <p class="error">{{ saveError() }}</p>
+            }
+
+            <div class="form-actions">
+              @if (batchMode()) {
+                <button mat-button type="button" (click)="closeGarment()" [disabled]="saving()">
+                  Cancelar
+                </button>
+              } @else {
+                <a mat-button routerLink="/wardrobe"> Cancelar </a>
+              }
+
+              <button
+                mat-flat-button
+                type="submit"
+                [disabled]="
+                  saving() ||
+                  loading() ||
+                  !!loadError() ||
+                  analyzing() ||
+                  processingImage() ||
+                  (!!interpretation()?.recognizable && !reviewed())
+                "
+              >
+                {{ saving() ? 'Guardando...' : isEditing() ? 'Guardar cambios' : 'Guardar prenda' }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </form>
+  </div>
+</ng-template>

@@ -26,6 +26,7 @@ router.post("/", rateLimit(30, 15 * 60_000), async (req, res) => {
     res
       .status(429)
       .json({
+        code: bucket.count < 10 && pending.has(userId) ? "ANALYSIS_IN_PROGRESS" : undefined,
         message:
           "Hay varios análisis en curso o alcanzaste el límite temporal. Espera un momento.",
       });
